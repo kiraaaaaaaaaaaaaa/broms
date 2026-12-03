@@ -1,0 +1,153 @@
+/* =====================================================
+   BROMS ACTIVITIES (list, detail, add/edit)
+   Prefixed .act-. Page header, buttons, tables, fields, panels, status
+   pills and empty states come from the design system in components.css
+   (x-page-header, .btn, .table, .field, x-panel, x-status, x-empty);
+   this file only lays them out. Progress bars are the shared .rpt-bar
+   in components.css.
+   Breakpoints: 1200 / 900 / 600 / 420.
+   ===================================================== */
+
+.act-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    min-width: 0;
+}
+
+.act-page .mono {
+    font-family: var(--font-mono);
+    letter-spacing: -.01em;
+}
+
+.act-page .tnum {
+    font-variant-numeric: tabular-nums;
+}
+
+.act-page .nowrap {
+    white-space: nowrap;
+}
+
+/* Secondary line under a cell value */
+.act-sub {
+    display: block;
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: var(--fs-sm);
+    font-weight: 400;
+}
+
+.act-late {
+    color: var(--danger) !important;
+    font-weight: 600;
+}
+
+.act-note {
+    margin: var(--space-2) 0 var(--space-3);
+    max-width: 760px;
+    color: var(--text-secondary);
+    font-size: var(--fs-base);
+    line-height: 1.5;
+}
+
+/* ---------- Filters (<x-filter-bar>) ---------- */
+/* The note takes its own row under the filters and the Apply button. */
+.act-filters__note {
+    order: 1;
+    flex-basis: 100%;
+    margin: 0;
+}
+
+/* ---------- List ---------- */
+/* Contain absolutely positioned children (.visually-hidden header text,
+   progress fills) so they scroll with the table instead of widening the
+   page on phones. */
+.act-page .table-wrap {
+    position: relative;
+}
+
+.act-table td {
+    vertical-align: top;
+}
+
+.act-col-progress {
+    min-width: 150px;
+}
+
+/* ---------- Detail ---------- */
+.act-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+    gap: var(--space-5);
+    align-items: start;
+}
+
+.act-details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3) var(--space-6);
+    margin: 0;
+}
+
+.act-details dt {
+    color: var(--muted);
+    font-size: var(--fs-sm);
+}
+
+.act-details dd {
+    margin: 2px 0 0;
+    color: var(--text);
+    font-size: var(--fs-base);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.act-details dd a {
+    color: var(--green-800);
+}
+
+.act-details dd a:hover {
+    color: var(--green-900);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.act-details__wide {
+    grid-column: 1 / -1;
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--border-soft);
+}
+
+.act-description {
+    font-weight: 400 !important;
+    line-height: 1.55;
+    max-width: 900px;
+}
+
+#activity-progress .rpt-bar__track {
+    height: 10px;
+}
+
+/* ---------- Add / edit form ---------- */
+.act-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.act-form .field--full {
+    grid-column: 1 / -1;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1200px) {
+    .act-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .act-details {
+        grid-template-columns: 1fr;
+    }
+}

@@ -1,0 +1,105 @@
+/* Device (push) notification control: resources/views/components/push-control.blade.php */
+
+.push-control[hidden],
+.push-control [hidden] {
+    display: none !important;
+}
+
+.push-control {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 12px;
+    color: var(--text);
+}
+
+.push-control--compact {
+    padding: 11px 15px;
+    border-top: 1px solid var(--border-soft);
+    background: var(--surface-soft);
+}
+
+.push-control--panel {
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-soft);
+}
+
+.push-control-text {
+    display: flex;
+    flex: 1 1 200px;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.push-control-title {
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.push-control--panel .push-control-title {
+    font-size: 14px;
+}
+
+.push-control-hint,
+.push-control-note {
+    font-size: 11.5px;
+    line-height: 1.4;
+    color: var(--muted);
+}
+
+.push-control--panel .push-control-hint,
+.push-control--panel .push-control-note {
+    font-size: 13px;
+}
+
+.push-control-note {
+    color: var(--green-700);
+    font-weight: 600;
+}
+
+.push-control-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.push-control-button {
+    min-height: 32px;
+    padding: 5px 12px;
+    border: 1px solid var(--border-medium);
+    border-radius: 7px;
+    background: var(--surface);
+    color: var(--green-700);
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.push-control-button:hover {
+    background: var(--green-100);
+}
+
+.push-control-button:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+}
+
+.push-control-button--primary {
+    border-color: var(--green-800);
+    background: var(--green-800);
+    color: var(--on-accent);
+}
+
+.push-control-button--primary:hover {
+    background: var(--green-900);
+}
+
+.push-control-button:disabled {
+    opacity: .6;
+    cursor: progress;
+}

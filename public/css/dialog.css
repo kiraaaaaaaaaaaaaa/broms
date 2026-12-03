@@ -1,0 +1,278 @@
+/*
+ * Confirmation dialogs and toasts (public/js/dialog.js), loaded on every
+ * page by layouts/app. Tokens from base.css :root.
+ */
+
+/* ---------- Dialog ---------- */
+.bro-dialog {
+    width: min(440px, calc(100vw - 32px));
+    max-height: calc(100vh - 48px);
+    margin: auto;
+    padding: 0;
+    overflow: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow-lg);
+}
+
+.bro-dialog::backdrop {
+    /* Fallback for browsers before Chrome/Edge 122, where a ::backdrop
+       cannot read custom properties (see .x-modal::backdrop). */
+    background: var(--overlay, rgba(15, 30, 22, .45));
+}
+
+.bro-dialog[open] {
+    animation: bro-dialog-in .16s ease-out;
+}
+
+@keyframes bro-dialog-in {
+    from { opacity: 0; transform: translateY(8px) scale(.98); }
+    to { opacity: 1; transform: none; }
+}
+
+.bro-dialog__body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-6) var(--space-6) var(--space-4);
+    text-align: center;
+}
+
+.bro-dialog__icon {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    font-size: 30px;
+    background: var(--info-soft);
+    color: var(--info);
+}
+
+.bro-dialog--danger .bro-dialog__icon {
+    background: var(--danger-soft);
+    color: var(--danger-strong);
+}
+
+.bro-dialog--warning .bro-dialog__icon {
+    background: var(--warning-soft);
+    color: var(--warning);
+}
+
+.bro-dialog--success .bro-dialog__icon {
+    background: var(--success-soft);
+    color: var(--success);
+}
+
+.bro-dialog--question .bro-dialog__icon {
+    background: var(--green-100);
+    color: var(--green-800);
+}
+
+.bro-dialog__title {
+    margin: 0;
+    color: var(--green-950);
+    font-size: var(--fs-xl);
+    font-weight: 700;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.bro-dialog__text {
+    margin: 0;
+    max-width: 44ch;
+    color: var(--text-secondary);
+    font-size: var(--fs-md);
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+
+.bro-dialog__details {
+    width: 100%;
+    margin: 0;
+    padding: var(--space-3) var(--space-3) var(--space-3) var(--space-7);
+    border-radius: var(--radius-md);
+    background: var(--surface-soft);
+    color: var(--text);
+    font-size: var(--fs-base);
+    text-align: left;
+}
+
+.bro-dialog__type {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    width: 100%;
+    text-align: left;
+}
+
+.bro-dialog__type label {
+    color: var(--text);
+    font-size: var(--fs-base);
+    font-weight: 600;
+}
+
+.bro-dialog__type input {
+    width: 100%;
+    min-height: var(--control-h);
+    padding: 7px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+    font-size: var(--fs-md);
+    font-family: var(--font-mono);
+    letter-spacing: .08em;
+}
+
+.bro-dialog__footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-6) var(--space-6);
+}
+
+.bro-dialog__footer .btn {
+    min-width: 120px;
+}
+
+.bro-dialog__confirm[disabled] {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+@media (max-width: 420px) {
+    .bro-dialog__body {
+        padding: var(--space-5) var(--space-4) var(--space-3);
+    }
+
+    .bro-dialog__footer {
+        flex-direction: column-reverse;
+        padding: var(--space-3) var(--space-4) var(--space-5);
+    }
+
+    .bro-dialog__footer .btn {
+        width: 100%;
+    }
+}
+
+/* ---------- Busy submit button (after a confirmed submit) ---------- */
+.is-busy {
+    cursor: progress;
+    opacity: .8;
+}
+
+/* ---------- Toasts ---------- */
+.bro-toasts {
+    position: fixed;
+    right: var(--space-4);
+    bottom: var(--space-4);
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--space-2);
+    width: min(380px, calc(100vw - 32px));
+    pointer-events: none;
+}
+
+.bro-toasts:empty {
+    display: none;
+}
+
+.bro-toast {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    width: 100%;
+    padding: var(--space-3);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--info);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    box-shadow: var(--shadow-md);
+    color: var(--text);
+    pointer-events: auto;
+    animation: bro-toast-in .2s ease-out;
+}
+
+.bro-toast.is-leaving {
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity .2s, transform .2s;
+}
+
+@keyframes bro-toast-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+}
+
+.bro-toast--success { border-left-color: var(--success); }
+.bro-toast--warning { border-left-color: var(--gold); }
+.bro-toast--error { border-left-color: var(--danger-strong); }
+
+.bro-toast__icon {
+    flex: none;
+    margin-top: 1px;
+    color: var(--info);
+}
+
+.bro-toast--success .bro-toast__icon { color: var(--success); }
+.bro-toast--warning .bro-toast__icon { color: var(--warning); }
+.bro-toast--error .bro-toast__icon { color: var(--danger); }
+
+.bro-toast__text {
+    flex: 1 1 auto;
+    margin: 0;
+    font-size: var(--fs-md);
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.bro-toast__close {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    margin: -4px -4px 0 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+}
+
+.bro-toast__close:hover {
+    background: var(--surface-soft);
+    color: var(--text);
+}
+
+@media (max-width: 600px) {
+    .bro-toasts {
+        left: var(--space-4);
+        right: var(--space-4);
+        width: auto;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bro-dialog[open],
+    .bro-toast {
+        animation: none;
+    }
+
+    .bro-toast.is-leaving {
+        transition: none;
+    }
+}
+
+@media print {
+    .bro-toasts {
+        display: none !important;
+    }
+}

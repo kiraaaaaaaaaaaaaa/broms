@@ -1,0 +1,664 @@
+/* =====================================================
+   BROMS PAP MONITORING
+   PAP list, PAP detail (physical vs financial progress, budget ledger),
+   edit page. Prefixed .pm-. Page header, buttons, tables, fields and
+   panels come from the design system in components.css (x-page-header, .btn,
+   .table, .field, x-panel); this file only adds the PAP-specific parts.
+   Progress bars are the shared .rpt-bar in components.css.
+   ===================================================== */
+
+/* Aliases of the global tokens (base.css :root). Kept so older rules
+   here keep working. */
+:root {
+    --pm-ink: var(--text);
+    --pm-ink-strong: var(--green-950);
+    --pm-muted: var(--muted);
+    --pm-line: var(--border);
+    --pm-line-strong: var(--border-strong);
+    --pm-wash: var(--surface-soft);
+    --pm-accent: var(--green-800);
+    --pm-accent-strong: var(--green-900);
+    --pm-accent-soft: var(--green-100);
+    --pm-danger: var(--danger);
+    --pm-danger-soft: var(--danger-soft);
+    --pm-warn-soft: var(--warning-soft);
+    --pm-warn: var(--warning);
+    --pm-mono-font: var(--font-mono);
+}
+
+/* =====================================================
+   PAP page: edit / delete budget lines and ledger entries
+   (paps/show.blade.php). Moved here from reports.css; kept ahead of
+   the rules below in the same order the page used to load them.
+   ===================================================== */
+
+.pm-row-actions {
+    width: 1%;
+    white-space: nowrap;
+    text-align: right;
+}
+
+.pm-table tr.pm-edit-row > td {
+    padding: 4px 0 14px;
+    background: var(--pm-wash, #f7f9f7);
+}
+
+.pm-edit-row[hidden] {
+    display: none;
+}
+
+.pm-form.pm-form--inline {
+    border-left: 3px solid var(--pm-accent, #1c5038);
+    background: var(--surface);
+}
+
+.pm-form--inline h3:focus,
+.pm-form--inline h4:focus {
+    outline: none;
+}
+
+.pm-form--inline > .pm-help {
+    margin: -4px 0 10px;
+}
+
+.pm-form__grid.pm-form__grid--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.pm-field--span2 {
+    grid-column: span 2;
+}
+
+.pm-form-actions.pm-form-actions--split {
+    justify-content: space-between;
+    flex-wrap: wrap;
+}
+
+.pm-form-actions__end {
+    display: inline-flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.pm-confirm--nested {
+    margin-top: 10px;
+}
+
+.pm-confirm[hidden] {
+    display: none;
+}
+
+.pm-confirm h3:focus {
+    outline: none;
+}
+
+/* Budget change log */
+.pm-audit {
+    margin-top: 18px;
+    border-top: 1px solid var(--pm-line, #e7ece8);
+    padding-top: 12px;
+}
+
+.pm-audit > summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 10px;
+    cursor: pointer;
+    list-style-position: outside;
+}
+
+.pm-audit > summary:focus-visible {
+    outline: 2px solid var(--pm-accent, #1c5038);
+    outline-offset: 2px;
+}
+
+.pm-audit__title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--pm-ink-strong, #102c20);
+}
+
+.pm-audit[open] > summary {
+    margin-bottom: 10px;
+}
+
+.pm-audit__action {
+    display: inline-block;
+    margin-right: 4px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    background: var(--st-neutral-bg, #eff2f0);
+    color: var(--st-neutral-fg, #4c5a52);
+}
+
+.pm-audit__action--created {
+    background: var(--st-success-bg, #e8f1eb);
+    color: var(--st-success-fg, #1c5038);
+}
+
+.pm-audit__action--updated {
+    background: var(--st-review-bg, #faf3de);
+    color: var(--st-review-fg, #6b5214);
+}
+
+.pm-audit__action--deleted {
+    background: var(--st-danger-bg, #fcebe9);
+    color: var(--st-danger-fg, #9a2419);
+}
+
+.pm-audit__changes {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 2px;
+    font-size: 12.5px;
+}
+
+.pm-audit__changes li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 6px;
+    overflow-wrap: anywhere;
+}
+
+.pm-audit__field {
+    min-width: 92px;
+    color: var(--pm-muted, #5c6b62);
+    font-weight: 600;
+}
+
+.pm-audit__changes del {
+    color: var(--pm-muted, #5c6b62);
+}
+
+.pm-audit__changes ins {
+    text-decoration: none;
+    font-weight: 600;
+}
+
+@media (max-width: 760px) {
+    .pm-form__grid.pm-form__grid--3 {
+        grid-template-columns: 1fr;
+    }
+
+    .pm-field--span2 {
+        grid-column: auto;
+    }
+}
+/* Edit / delete panels in a budget row span the whole table, which on a
+   narrow screen is wider than its scrolling wrapper. Pin the panel to the
+   wrapper's visible width so the form and its buttons stay on screen while
+   the table scrolls sideways behind it. Both rules hang off :has() so a
+   browser without it keeps the plain full-width layout. */
+.pm-table-wrap:has(.pm-edit-row) {
+    container-type: inline-size;
+}
+
+.pm-table-wrap:has(.pm-edit-row) .pm-table tr.pm-edit-row > td > .pm-form--inline,
+.pm-table-wrap:has(.pm-edit-row) .pm-table tr.pm-edit-row > td > .pm-confirm {
+    position: sticky;
+    left: 0;
+    width: 100cqi;
+    max-width: 100cqi;
+    box-sizing: border-box;
+}
+
+
+.pm-page {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.pm-mono {
+    font-family: var(--pm-mono-font);
+    letter-spacing: -.01em;
+}
+
+.pm-page .tnum,
+.pm-tnum,
+.pm-page .num {
+    font-variant-numeric: tabular-nums;
+}
+
+.pm-page .nowrap {
+    white-space: nowrap;
+}
+
+.pm-page .mono {
+    font-family: var(--font-mono);
+    letter-spacing: -.01em;
+}
+
+.pm-page a:focus-visible,
+.pm-table-wrap:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+}
+
+/* Alerts (budget notices that land on #budget) */
+.pm-alert {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 11px 14px;
+    border-radius: 8px;
+    border: 1px solid;
+    font-size: 13px;
+}
+
+.pm-alert p {
+    margin: 0;
+}
+
+.pm-alert ul {
+    margin: 4px 0 0;
+    padding-left: 18px;
+}
+
+.pm-alert--success {
+    background: var(--pm-accent-soft);
+    border-color: color-mix(in srgb, var(--success) 25%, var(--surface));
+    color: var(--pm-accent-strong);
+}
+
+.pm-alert--warning {
+    background: var(--pm-warn-soft);
+    border-color: var(--warning-line);
+    color: var(--pm-warn);
+}
+
+.pm-alert--error {
+    background: var(--pm-danger-soft);
+    border-color: color-mix(in srgb, var(--danger) 25%, var(--surface));
+    color: var(--pm-danger);
+    flex-direction: column;
+    gap: 2px;
+    margin-bottom: 12px;
+}
+
+/* Delete confirmation */
+.pm-confirm {
+    padding: 14px 16px;
+    border: 1px solid color-mix(in srgb, var(--danger) 30%, var(--surface));
+    border-left: 4px solid var(--pm-danger);
+    border-radius: 8px;
+    background: var(--surface);
+}
+
+.pm-confirm h3 {
+    margin: 0 0 4px;
+    font-size: 14px;
+    color: var(--pm-danger);
+}
+
+.pm-confirm p {
+    margin: 0 0 10px;
+    font-size: 13px;
+    max-width: 820px;
+}
+
+.pm-confirm__actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+/* Cards */
+.pm-card {
+    background: var(--surface);
+    border: 1px solid var(--pm-line);
+    border-radius: 10px;
+    padding: 18px 20px;
+    min-width: 0;
+}
+
+.pm-card__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+}
+
+.pm-card__head h2,
+.pm-card__head h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--pm-ink-strong);
+}
+
+.pm-card__head p {
+    margin: 3px 0 0;
+    font-size: 13px;
+    color: var(--pm-muted);
+}
+
+/* Physical vs financial */
+.pm-progress {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.pm-progress__card .rpt-bar {
+    margin-bottom: 14px;
+}
+
+.pm-progress__card .rpt-bar__num {
+    display: none;
+}
+
+.pm-progress__card .rpt-bar__track {
+    height: 10px;
+}
+
+.pm-big {
+    margin: 0 0 8px;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--pm-ink-strong);
+    line-height: 1.1;
+}
+
+.pm-figures {
+    margin: 0;
+    display: grid;
+    gap: 6px;
+}
+
+.pm-figures div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px dashed var(--pm-line);
+    font-size: 13px;
+}
+
+.pm-figures dt {
+    color: var(--pm-muted);
+}
+
+.pm-figures dd {
+    margin: 0;
+    font-weight: 600;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.pm-note {
+    margin: 10px 0 0;
+    font-size: 12px;
+    color: var(--pm-muted);
+}
+
+.pm-muted {
+    color: var(--pm-muted);
+    font-weight: 400;
+}
+
+/* Info */
+.pm-info {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px 20px;
+    margin: 0;
+}
+
+.pm-info dt {
+    font-size: 12px;
+    color: var(--pm-muted);
+}
+
+.pm-info dd {
+    margin: 2px 0 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--pm-ink);
+}
+
+.pm-description {
+    margin: 14px 0 0;
+    padding-top: 12px;
+    border-top: 1px solid var(--pm-line);
+    font-size: 13px;
+    max-width: 900px;
+}
+
+/* Tables: .table-wrap / .table (components.css) style the cells; extras only. */
+/* Contain absolutely positioned children (.visually-hidden header text,
+   progress fills) so they scroll with the table on phones. */
+.pm-page .table-wrap {
+    position: relative;
+}
+
+.pm-table td,
+.pm-table tbody th {
+    vertical-align: top;
+}
+
+.pm-table tfoot th,
+.pm-table tfoot td {
+    padding: 10px var(--space-3);
+    border-top: 2px solid var(--border-strong);
+    background: var(--surface-soft);
+    font-weight: 700;
+    text-align: left;
+}
+
+.pm-table tfoot .num {
+    text-align: right;
+}
+
+.pm-col-progress {
+    min-width: 150px;
+}
+
+.pm-sub {
+    display: block;
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--pm-muted);
+}
+
+.pm-late {
+    color: var(--pm-danger) !important;
+    font-weight: 600;
+}
+
+.pm-empty {
+    padding: 24px 12px !important;
+    text-align: center !important;
+    color: var(--pm-muted);
+}
+
+.pm-subhead {
+    margin: 20px 0 8px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--pm-ink-strong);
+}
+
+/* Recorded stamp: date-time and initials */
+.pm-stamp {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 8px;
+    border: 1px solid var(--pm-line-strong);
+    border-radius: 4px;
+    font-size: 11.5px;
+    white-space: nowrap;
+}
+
+.pm-stamp__label {
+    color: var(--pm-muted);
+}
+
+.pm-stamp__initials {
+    font-family: var(--pm-mono-font);
+    font-weight: 700;
+}
+
+/* Budget forms */
+.pm-budget-forms {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin-top: 18px;
+}
+
+.pm-form {
+    padding: 14px 16px;
+    border: 1px solid var(--pm-line);
+    border-radius: 8px;
+    background: var(--pm-wash);
+}
+
+.pm-form h3,
+.pm-form h4 {
+    margin: 0 0 10px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--pm-ink-strong);
+}
+
+.pm-form__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 12px;
+}
+
+.pm-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    margin: 0;
+}
+
+.pm-field--wide {
+    grid-column: 1 / -1;
+}
+
+.pm-radio-group {
+    border: 0;
+    padding: 0;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+}
+
+.pm-radio-group legend {
+    width: 100%;
+    margin-bottom: 4px;
+}
+
+.pm-radio-group label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 400;
+    min-height: 28px;
+}
+
+.pm-help {
+    margin: 0;
+    font-size: 11.5px;
+    color: var(--pm-muted);
+}
+
+.pm-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+@media (max-width: 1200px) {
+    .pm-info {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .pm-budget-forms {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 900px) {
+    .pm-progress,
+    .pm-form__grid {
+        grid-template-columns: 1fr;
+    }
+
+    .pm-info {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* PAP form (Add PAP dialog and edit page) */
+.pm-form-fields .field--full {
+    grid-column: 1 / -1;
+}
+
+.pm-edit-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+/* PAP code: assigned automatically; administrators may override it. */
+.pm-code-static {
+    margin: 0;
+    color: var(--text);
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.pm-code-override {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 32px;
+    font-weight: 400;
+    cursor: pointer;
+}
+
+.pm-code-override input {
+    accent-color: var(--pm-accent);
+}
+
+.pm-code-manual {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.pm-code-manual[hidden] {
+    display: none;
+}
+
+.pm-code-manual > label {
+    font-weight: 600;
+}
+
+.pm-card__head h2 .tag,
+.pm-card__head h3 .tag {
+    margin-left: var(--space-2);
+    vertical-align: middle;
+}
+
+@media (max-width: 600px) {
+    .pm-card {
+        padding: var(--space-4);
+    }
+}

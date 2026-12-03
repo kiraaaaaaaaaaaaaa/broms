@@ -1,0 +1,1049 @@
+/* =====================================================
+   BROMS · DOCUMENT TRACKING AND NOTIFICATIONS (Track B3)
+   Logbooks, document detail, routing timeline, stamps,
+   the notifications page and the A5 routing slip.
+
+   Buttons (.btn), tables (.table), fields (.field), panels
+   (<x-panel>), dialogs (<x-modal>) and confirms (<x-confirm>)
+   come from the design system in components.css; this file only
+   holds what is specific to documents.
+
+   The --doc-* tokens are aliases of the base.css tokens. The
+   fallbacks are for the routing slip, which is a standalone
+   page that does not load the core CSS.
+   ===================================================== */
+
+:root {
+    --doc-mono: var(--font-mono, ui-monospace, "Cascadia Mono", "Segoe UI Mono", Consolas, "Liberation Mono", monospace);
+    --doc-sans: var(--font-sans, 'Public Sans', system-ui, 'Segoe UI', Arial, sans-serif);
+    --doc-ink: var(--text, #24352b);
+    --doc-muted: var(--muted, #5c6b62);
+    --doc-line: var(--border, #e7ece8);
+    --doc-surface: var(--surface, #fff);
+    --doc-subtle: var(--surface-soft, #f5f8f6);
+
+    --doc-stamp-received: var(--st-progress-fg, #1f4a73);
+    --doc-stamp-acted: var(--st-review-fg, #6b5214);
+    --doc-stamp-released: var(--st-success-fg, #1c5038);
+    --doc-stamp-returned: var(--st-danger-fg, #9a2419);
+    --doc-stamp-pending: var(--border-strong, #8a978f);
+
+    --doc-danger: var(--danger, #9a2419);
+    --doc-danger-bg: var(--danger-soft, #fcebe9);
+    --doc-warning-fg: var(--warning, #6b5214);
+    --doc-warning-bg: var(--warning-soft, #faf3de);
+
+    /* Routing slip paper (documents/slip.blade.php). The slip is a
+       printed form, so it is always black on white and does not follow
+       dark mode (its page has no theme switch). */
+    --slip-desk: #e9ece9;
+    --slip-paper: #ffffff;
+    --slip-ink: #111111;
+    --slip-ink-mid: #333333;
+    --slip-ink-soft: #444444;
+    --slip-rule: #999999;
+    --slip-rule-strong: #555555;
+    --slip-wash: #f2f2f2;
+    --slip-accent: #1c5038;
+    --slip-accent-soft: #286747;
+    --slip-on-accent: #ffffff;
+    --slip-shadow: 0 2px 10px rgba(0, 0, 0, .12);
+}
+
+/* ---------- Page ---------- */
+
+.doc-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+    min-width: 0;
+    max-width: 1280px;
+    color: var(--doc-ink);
+}
+
+/* The page grid already spaces its children. */
+.doc-page > .x-page-header {
+    margin-bottom: 0;
+}
+
+.doc-muted {
+    color: var(--doc-muted);
+    font-size: var(--fs-base);
+}
+
+.doc-mono,
+.doc-control-no {
+    font-family: var(--doc-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+}
+
+.doc-control-no {
+    font-size: var(--fs-base);
+    font-weight: 600;
+    color: var(--green-900);
+}
+
+.doc-control-no--lg .x-control-no__value {
+    font-size: var(--fs-xl);
+    font-weight: 700;
+}
+
+.doc-num {
+    font-variant-numeric: tabular-nums;
+}
+
+.doc-nowrap {
+    white-space: nowrap;
+}
+
+.doc-optional {
+    color: var(--doc-muted);
+    font-weight: 400;
+    font-size: var(--fs-sm);
+}
+
+/* ---------- Logbook tabs and summary ---------- */
+
+.doc-logbook-tabs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    width: fit-content;
+    max-width: 100%;
+    padding: 3px;
+    background: var(--doc-subtle);
+    border: 1px solid var(--doc-line);
+    border-radius: var(--radius-sm);
+}
+
+.doc-logbook-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: 7px 14px;
+    border-radius: 5px;
+    color: var(--doc-muted);
+    font-size: var(--fs-md);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.doc-logbook-tab:hover {
+    color: var(--green-900);
+}
+
+.doc-logbook-tab.is-active {
+    background: var(--surface);
+    color: var(--green-900);
+    box-shadow: var(--shadow-sm);
+}
+
+.doc-summary-overdue,
+.doc-summary-overdue strong {
+    color: var(--doc-danger) !important;
+}
+
+.doc-summary-note {
+    font-size: var(--fs-sm);
+}
+
+/* ---------- Filters (<x-filter-bar>, table-tools.css) ---------- */
+
+.doc-page .x-filter-bar .doc-daterange {
+    flex: 0 1 300px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.doc-daterange-inputs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--doc-muted);
+    font-size: var(--fs-base);
+}
+
+.doc-daterange-inputs input {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+/* ---------- Forms (register, edit, routing actions) ---------- */
+
+.doc-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px var(--space-4);
+}
+
+.doc-field--full {
+    grid-column: 1 / -1;
+}
+
+.field[hidden] {
+    display: none;
+}
+
+.doc-form-alert {
+    margin: 0 0 var(--space-4);
+    padding: 10px 12px;
+    background: var(--doc-danger-bg);
+    border-radius: var(--radius-sm);
+}
+
+/* ---------- Logbook table ---------- */
+
+.doc-logbook-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px var(--space-4);
+    margin-bottom: var(--space-2);
+}
+
+/* "Columns" (<x-column-toggle>) at the right end of the heading row. */
+.doc-logbook-head .doc-logbook-tools {
+    margin-left: auto;
+    align-self: center;
+}
+
+.doc-logbook-title {
+    margin: 0;
+    color: var(--green-950);
+    font-size: var(--fs-lg);
+    font-weight: 700;
+}
+
+.doc-logbook-meta {
+    margin: 0;
+    color: var(--doc-muted);
+    font-size: var(--fs-base);
+}
+
+.doc-logbook th abbr {
+    text-decoration: none;
+    cursor: help;
+}
+
+.doc-logbook td {
+    vertical-align: top;
+}
+
+.doc-row.is-overdue td:first-child {
+    box-shadow: inset 3px 0 0 var(--doc-danger);
+}
+
+.doc-subject-cell {
+    min-width: 200px;
+}
+
+/* The subject is the row's link (the control number beside it is plain
+   text with a copy button, so it can be selected and copied). */
+.doc-subject {
+    display: block;
+    width: fit-content;
+    font-weight: 600;
+    color: var(--doc-ink);
+    text-decoration: none;
+}
+
+a.doc-subject:hover {
+    color: var(--green-900);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+a.doc-subject:focus-visible {
+    outline: 2px solid var(--green-900);
+    outline-offset: 2px;
+    border-radius: 2px;
+}
+
+.doc-ref,
+.doc-holder-context,
+.doc-storage {
+    display: block;
+    color: var(--doc-muted);
+    font-size: var(--fs-sm);
+}
+
+.doc-party,
+.doc-holder {
+    min-width: 120px;
+}
+
+.doc-status-cell .doc-overdue-flag {
+    display: block;
+    width: fit-content;
+    margin: 4px 0 0;
+}
+
+.doc-overdue-flag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: var(--doc-danger-bg);
+    color: var(--doc-danger);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.doc-latest {
+    margin-left: 6px;
+}
+
+.doc-filename {
+    word-break: break-word;
+}
+
+/* ---------- Detail ---------- */
+
+.doc-head-id {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.doc-head .doc-meta + * {
+    margin-top: 14px;
+}
+
+.doc-meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: var(--space-3) var(--space-5);
+    margin: 0;
+}
+
+.doc-meta dt {
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--doc-muted);
+}
+
+.doc-meta dd {
+    margin: 2px 0 0;
+    font-size: var(--fs-md);
+}
+
+.doc-meta-wide {
+    grid-column: 1 / -1;
+}
+
+.doc-meta-wide dd {
+    max-width: 72ch;
+    white-space: pre-line;
+}
+
+.doc-head-note {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    margin: 0;
+}
+
+.doc-holder-box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+    margin-top: 14px;
+    padding: 10px 14px;
+    background: var(--doc-subtle);
+    border: 1px solid var(--doc-line);
+    border-left: 3px solid var(--green-700);
+    border-radius: var(--radius-sm);
+}
+
+.doc-holder-box-label {
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    color: var(--doc-muted);
+}
+
+.doc-holder-box .doc-holder-context {
+    display: inline;
+}
+
+.doc-holder-since {
+    margin-left: auto;
+    color: var(--doc-muted);
+    font-size: var(--fs-base);
+}
+
+/* ---------- Actions ---------- */
+
+.doc-action-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.doc-action-inline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.doc-action > summary {
+    list-style: none;
+}
+
+.doc-action > summary::-webkit-details-marker {
+    display: none;
+}
+
+.doc-action[open] {
+    flex: 1 1 100%;
+    order: 10;
+}
+
+.doc-action[open] > summary {
+    background: var(--green-800);
+    border-color: var(--green-800);
+    color: var(--on-accent);
+}
+
+.doc-action[open] > summary.btn--danger {
+    background: var(--doc-danger);
+    border-color: var(--doc-danger);
+}
+
+.doc-action-form {
+    display: grid;
+    gap: var(--space-3);
+    margin-top: 10px;
+    padding: 14px;
+    background: var(--doc-subtle);
+    border: 1px solid var(--doc-line);
+    border-radius: var(--radius-sm);
+}
+
+.doc-action--block {
+    margin-top: 14px;
+}
+
+/* ---------- Section nav ---------- */
+
+.doc-section-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.doc-section-nav a {
+    padding: 6px 12px;
+    border: 1px solid var(--doc-line);
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    color: var(--green-900);
+    font-size: var(--fs-base);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.doc-section-nav a:hover {
+    border-color: var(--green-700);
+}
+
+.doc-count {
+    margin-left: 4px;
+    color: var(--doc-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.doc-detail .panel:target {
+    border-color: var(--green-700);
+}
+
+/* ---------- Routing timeline ---------- */
+
+.doc-timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.doc-hop {
+    position: relative;
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr);
+    gap: var(--space-3);
+    padding-bottom: 18px;
+}
+
+.doc-hop:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    left: 14px;
+    top: 30px;
+    bottom: 0;
+    width: 2px;
+    background: var(--doc-line);
+}
+
+.doc-hop-marker {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--doc-subtle);
+    border: 2px solid var(--doc-line);
+    font-size: var(--fs-base);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--doc-muted);
+}
+
+.doc-hop.is-current .doc-hop-marker {
+    background: var(--green-800);
+    border-color: var(--green-800);
+    color: var(--on-accent);
+}
+
+.doc-hop-body {
+    min-width: 0;
+}
+
+.doc-hop-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px var(--space-3);
+}
+
+.doc-hop-route {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px var(--space-2);
+    margin: 4px 0 0;
+    font-size: 15px;
+}
+
+.doc-hop-route .fa-solid {
+    color: var(--doc-muted);
+    font-size: var(--fs-sm);
+}
+
+.doc-hop-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px var(--space-2);
+    margin: 4px 0 0;
+    color: var(--doc-muted);
+    font-size: var(--fs-base);
+}
+
+.doc-hop-current {
+    color: var(--green-800);
+    font-weight: 700;
+    font-size: var(--fs-sm);
+}
+
+.doc-hop-note {
+    margin: 6px 0 0;
+    font-size: var(--fs-md);
+}
+
+.doc-hop-note-label {
+    margin-right: 4px;
+    color: var(--doc-muted);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+}
+
+/* Rubber-stamp look: boxed, uppercase, ink colour per stamp. */
+.doc-stamps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: 10px;
+}
+
+.doc-stamp {
+    --ink: var(--doc-stamp-received);
+
+    display: inline-grid;
+    grid-template-columns: auto auto;
+    gap: 0 10px;
+    align-items: baseline;
+    padding: 5px 10px;
+    border: 1.5px solid var(--ink);
+    border-radius: 4px;
+    color: var(--ink);
+    font-family: var(--doc-mono);
+    font-size: var(--fs-sm);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.4;
+    background: color-mix(in srgb, var(--ink) 4%, var(--doc-surface));
+}
+
+.doc-stamp-label {
+    grid-column: 1 / -1;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    font-size: var(--fs-xs);
+}
+
+.doc-stamp-initials {
+    grid-column: 1 / -1;
+    font-weight: 700;
+    border-top: 1px dashed color-mix(in srgb, var(--ink) 45%, transparent);
+    margin-top: 2px;
+    padding-top: 1px;
+}
+
+/* Done by an administrator acting as the stamp's user ("Act as"). */
+.doc-stamp-acting {
+    grid-column: 1 / -1;
+    max-width: 22ch;
+    color: var(--text);
+    font-family: inherit;
+    font-size: var(--fs-xs);
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.doc-stamp--acted { --ink: var(--doc-stamp-acted); }
+.doc-stamp--released { --ink: var(--doc-stamp-released); }
+.doc-stamp--returned { --ink: var(--doc-stamp-returned); }
+
+.doc-stamp--pending {
+    --ink: var(--doc-stamp-pending);
+    border-style: dashed;
+}
+
+/* ---------- Linked records ---------- */
+
+.doc-links {
+    list-style: none;
+    margin: 0 0 14px;
+    padding: 0;
+    display: grid;
+    gap: var(--space-2);
+}
+
+.doc-links li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    font-size: var(--fs-md);
+}
+
+.doc-links a {
+    color: var(--green-800);
+    font-weight: 600;
+}
+
+.doc-no-access {
+    font-size: var(--fs-sm);
+}
+
+.doc-inline-form {
+    display: inline;
+    margin-left: auto;
+}
+
+.doc-link-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 10px;
+}
+
+.doc-link-form .field {
+    flex: 0 1 320px;
+}
+
+/* The help line sits under the input, so align the button with the input. */
+.doc-link-form > .btn {
+    margin-bottom: 25px;
+}
+
+.doc-link-form + .doc-link-form,
+.doc-link-typed {
+    margin-top: 12px;
+}
+
+.doc-link-typed > summary {
+    cursor: pointer;
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    padding: 4px 0;
+}
+
+.doc-link-typed[open] > summary {
+    margin-bottom: 8px;
+}
+
+/* ---------- Edits to details ---------- */
+
+.doc-history {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0;
+}
+
+.doc-history-item {
+    padding: 10px 0;
+    border-top: 1px solid var(--doc-line);
+}
+
+.doc-history-item:first-child {
+    border-top: 0;
+    padding-top: 0;
+}
+
+.doc-history-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+    margin: 0 0 6px;
+    font-size: var(--fs-md);
+}
+
+.doc-history-changes {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+}
+
+.doc-history-changes > div {
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr);
+    gap: 10px;
+    font-size: var(--fs-base);
+}
+
+.doc-history-changes dt {
+    color: var(--doc-muted);
+    font-weight: 600;
+}
+
+.doc-history-changes dd {
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px var(--space-2);
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.doc-history-changes del {
+    color: var(--doc-muted);
+    text-decoration-color: color-mix(in srgb, var(--doc-danger) 60%, transparent);
+}
+
+.doc-history-changes ins {
+    text-decoration: none;
+    font-weight: 600;
+    color: var(--doc-ink);
+}
+
+.doc-history-changes .fa-solid {
+    color: var(--doc-muted);
+    font-size: var(--fs-xs);
+}
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 900px) {
+    .doc-holder-since {
+        margin-left: 0;
+        flex-basis: 100%;
+    }
+}
+
+@media (max-width: 600px) {
+    .doc-form-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .doc-page .x-filter-bar .doc-daterange {
+        flex: 1 1 100%;
+    }
+
+    .doc-logbook-tabs {
+        display: flex;
+        width: 100%;
+    }
+
+    .doc-logbook-tab {
+        flex: 1;
+        justify-content: center;
+        padding: 7px 8px;
+    }
+
+    .doc-history-changes > div {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+    }
+
+    .doc-link-form .field {
+        flex: 1 1 100%;
+    }
+}
+
+@media (max-width: 420px) {
+    .doc-logbook-tab {
+        flex: 1 1 100%;
+    }
+}
+
+/* =====================================================
+   ROUTING SLIP (documents/slip.blade.php) · A5 portrait
+   ===================================================== */
+
+/* @page size A5 is set in the slip view itself so it does not affect
+   printing other pages that load this stylesheet. */
+
+.slip-body {
+    margin: 0;
+    padding: 24px 16px;
+    background: var(--slip-desk);
+    color: var(--slip-ink);
+    font-family: var(--doc-sans);
+}
+
+.slip-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    max-width: 148mm;
+    margin: 0 auto 12px;
+}
+
+.slip-back {
+    color: var(--slip-accent);
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.slip-print {
+    padding: 8px 16px;
+    border: 0;
+    border-radius: 7px;
+    background: var(--slip-accent);
+    color: var(--slip-on-accent);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.slip-print:focus-visible,
+.slip-back:focus-visible {
+    outline: 2px solid var(--slip-accent-soft);
+    outline-offset: 2px;
+}
+
+.slip {
+    box-sizing: border-box;
+    width: 148mm;
+    min-height: 210mm;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 10mm;
+    background: var(--slip-paper);
+    box-shadow: var(--slip-shadow);
+    font-size: 10.5pt;
+}
+
+.slip-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8mm;
+    padding-bottom: 4mm;
+    border-bottom: 2px solid var(--slip-ink);
+}
+
+.slip-org {
+    margin: 0;
+    font-size: 9pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+}
+
+.slip-title {
+    margin: 1mm 0 0;
+    font-size: 15pt;
+    font-weight: 700;
+}
+
+.slip-sub {
+    margin: 1mm 0 0;
+    font-size: 9pt;
+    color: var(--slip-ink-soft);
+}
+
+.slip-qr {
+    margin: 0;
+    text-align: center;
+    font-size: 7.5pt;
+    color: var(--slip-ink-soft);
+}
+
+.slip-qr img {
+    display: block;
+    width: 28mm;
+    height: 28mm;
+}
+
+.slip-control {
+    display: flex;
+    align-items: baseline;
+    gap: 4mm;
+    margin: 4mm 0 3mm;
+}
+
+.slip-label {
+    font-size: 8.5pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--slip-ink-soft);
+}
+
+.slip-control-no {
+    font-family: var(--doc-mono);
+    font-size: 16pt;
+    font-weight: 700;
+    letter-spacing: .03em;
+}
+
+.slip-fields,
+.slip-routing {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.slip-fields th,
+.slip-fields td {
+    padding: 1.6mm 2mm;
+    border: 1px solid var(--slip-rule);
+    text-align: left;
+    vertical-align: top;
+}
+
+.slip-fields th {
+    width: 30mm;
+    font-size: 8.5pt;
+    font-weight: 700;
+    background: var(--slip-wash);
+}
+
+.slip-routing {
+    margin-top: 5mm;
+}
+
+.slip-routing caption {
+    text-align: left;
+    font-size: 9pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    padding-bottom: 1.5mm;
+}
+
+.slip-routing th,
+.slip-routing td {
+    border: 1px solid var(--slip-rule-strong);
+    padding: 1mm 2mm;
+    font-size: 8.5pt;
+}
+
+.slip-routing th {
+    background: var(--slip-wash);
+    text-align: left;
+}
+
+.slip-routing td {
+    height: 9mm;
+}
+
+/* Long subjects are clamped to 3 lines so the slip stays on one A5 sheet;
+   the full subject is on the detail page the QR code opens. */
+.slip-subject {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+}
+
+.slip-col-to { width: 38%; }
+.slip-col-action { width: 16%; }
+.slip-col-dt { width: 30%; }
+.slip-col-init { width: 16%; }
+
+.slip-legend {
+    margin: 2mm 0 0;
+    font-size: 8pt;
+    color: var(--slip-ink-mid);
+}
+
+.slip-foot {
+    display: flex;
+    justify-content: space-between;
+    gap: 4mm;
+    margin-top: 4mm;
+    padding-top: 2mm;
+    border-top: 1px solid var(--slip-rule);
+    font-size: 7.5pt;
+    color: var(--slip-ink-soft);
+    word-break: break-all;
+}
+
+@media print {
+    .slip-body {
+        padding: 0;
+        background: var(--slip-paper);
+    }
+
+    .slip-toolbar {
+        display: none;
+    }
+
+    .slip {
+        width: auto;
+        min-height: 0;
+        padding: 0;
+        box-shadow: none;
+    }
+
+    /* One A5 sheet (10mm margins): smaller QR, 7mm routing rows, no row split. */
+    .slip-qr img {
+        width: 24mm;
+        height: 24mm;
+    }
+
+    .slip-routing td {
+        height: 7mm;
+    }
+
+    .slip-routing tr {
+        break-inside: avoid;
+    }
+}

@@ -1,0 +1,620 @@
+/* =====================================================================
+   Tasks module (tasks/index, tasks/show, tasks/create, tasks/mytasks,
+   tasks/myreviews). Builds on the DESIGN SYSTEM classes in components.css
+   (.btn, .table, .field, .panel, .tag, .count-badge, .page-meta) and the
+   tokens in its :root. Only task-specific layout lives here.
+   Breakpoints: 1200 / 900 / 600 / 420.
+   ===================================================================== */
+
+.tasks-ui {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    min-width: 0;
+}
+
+.tasks-ui > .x-page-header {
+    margin-bottom: 0;
+}
+
+/* ---------- Shared bits ---------- */
+/* .btn sets display, which beats the UA [hidden] rule. */
+.tasks-ui .btn[hidden] {
+    display: none;
+}
+
+/* Contain visually-hidden (position:absolute) text in scrolling tables,
+   so it cannot widen the page on phones (see NEEDS: move to components.css). */
+.tasks-ui .table-wrap {
+    position: relative;
+}
+
+.tasks-ui .p1-info-grid a,
+.tasks-ui .p1-callout a {
+    color: var(--green-800);
+    font-weight: 600;
+}
+
+.tasks-ui .p1-info-grid a:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.tasks-code {
+    font-family: var(--font-mono);
+    font-size: var(--fs-base);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.tasks-num {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.tasks-table__title {
+    margin-bottom: 2px;
+    color: var(--green-950);
+    font-weight: 600;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.tasks-table__sub {
+    display: block;
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: var(--fs-sm);
+    line-height: 1.4;
+    white-space: normal;
+}
+
+.tasks-table td {
+    vertical-align: top;
+}
+
+.tasks-overdue,
+.tasks-due-soon {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    margin-top: 2px;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+}
+
+.tasks-overdue {
+    color: var(--danger);
+}
+
+.tasks-due-soon {
+    color: var(--st-hold-fg);
+}
+
+.tasks-panel-count {
+    color: var(--muted);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.tasks-row-actions {
+    justify-content: flex-end;
+    flex-wrap: nowrap;
+}
+
+.tasks-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
+}
+
+/* Count heading with the "Columns" button beside it (wraps on phones). */
+.tasks-list__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+}
+
+.tasks-list__head .table-toolbar {
+    margin-bottom: 0;
+}
+
+.tasks-list__count {
+    margin: 0;
+    color: var(--green-950);
+    font-size: var(--fs-lg);
+    font-weight: 700;
+}
+
+/* ---------- Filter toolbar (tasks/index) ---------- */
+.tasks-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-3) var(--space-4);
+    padding: var(--space-4);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+}
+
+.tasks-filter__fields {
+    display: grid;
+    flex: 1 1 640px;
+    grid-template-columns: minmax(200px, 1.6fr) repeat(4, minmax(140px, 1fr));
+    gap: var(--space-3);
+    align-items: end;
+    min-width: 0;
+}
+
+.tasks-filter .field > label {
+    font-size: var(--fs-sm);
+}
+
+.tasks-filter__checks {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.tasks-filter__checks label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--text);
+    font-size: var(--fs-base);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.tasks-filter__checks input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--green-800);
+}
+
+.tasks-filter__actions {
+    flex: 0 0 auto;
+}
+
+/* Active filter chips */
+.tasks-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin-top: calc(var(--space-2) * -1);
+}
+
+.tasks-chips__label {
+    color: var(--muted);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+}
+
+.tasks-chips__list,
+.tasks-status-chips ul,
+.tasks-tabs ul,
+.tasks-jump ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.tasks-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    max-width: 100%;
+    padding: 2px 2px 2px var(--space-3);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    color: var(--text);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+}
+
+.tasks-chip > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tasks-chip__remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: var(--radius-pill);
+    color: var(--text-secondary);
+    text-decoration: none;
+}
+
+.tasks-chip__remove:hover {
+    background: var(--danger-soft);
+    color: var(--danger);
+}
+
+/* ---------- View tabs and status chips (tasks/mytasks) ---------- */
+.tasks-tabs {
+    border-bottom: 1px solid var(--border);
+}
+
+.tasks-tabs ul {
+    gap: 0 var(--space-1);
+}
+
+.tasks-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 40px;
+    padding: 0 var(--space-3);
+    border-bottom: 3px solid transparent;
+    margin-bottom: -1px;
+    color: var(--text-secondary);
+    font-size: var(--fs-md);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.tasks-tab:hover {
+    color: var(--green-900);
+    background: var(--surface-soft);
+}
+
+.tasks-tab.is-current {
+    border-bottom-color: var(--green-800);
+    color: var(--green-900);
+}
+
+.tasks-status-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+}
+
+.tasks-status-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 30px;
+    padding: 0 var(--space-3);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    color: var(--text);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.tasks-status-chip:hover {
+    border-color: var(--green-700);
+    background: var(--surface-soft);
+}
+
+.tasks-status-chip.is-current {
+    border-color: var(--green-800);
+    background: var(--green-800);
+    color: var(--on-accent);
+}
+
+.tasks-status-chip__count {
+    color: inherit;
+    opacity: .75;
+    font-variant-numeric: tabular-nums;
+}
+
+.tasks-returned {
+    margin-top: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border-left: 3px solid var(--danger);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    background: var(--danger-soft);
+    font-size: var(--fs-sm);
+    line-height: 1.5;
+}
+
+.tasks-returned p {
+    margin: 0 0 var(--space-1);
+    color: var(--text);
+}
+
+.tasks-returned a {
+    font-weight: 600;
+}
+
+/* ---------- Task page (tasks/show) ---------- */
+.tasks-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-6);
+    margin: var(--space-2) 0 0;
+}
+
+.tasks-facts > div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.tasks-facts dt {
+    color: var(--muted);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+}
+
+.tasks-facts dd {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    color: var(--text);
+    font-size: var(--fs-md);
+}
+
+.tasks-facts a {
+    color: var(--green-800);
+    font-weight: 600;
+}
+
+.tasks-due-note {
+    font-size: var(--fs-sm);
+    font-weight: 600;
+}
+
+.tasks-due-note--muted {
+    color: var(--muted);
+    font-weight: 400;
+}
+
+.tasks-due-note--warning {
+    color: var(--st-hold-fg);
+}
+
+.tasks-due-note--danger {
+    color: var(--danger);
+}
+
+/* Section jump links */
+.tasks-jump {
+    padding: 0 0 var(--space-2);
+    border-bottom: 1px solid var(--border);
+}
+
+.tasks-jump ul {
+    gap: var(--space-1) var(--space-2);
+}
+
+.tasks-jump a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-height: 30px;
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-pill);
+    color: var(--green-800);
+    font-size: var(--fs-base);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.tasks-jump a:hover {
+    background: var(--green-100);
+    color: var(--green-900);
+}
+
+.tasks-jump a.tasks-jump__urgent {
+    background: var(--danger-soft);
+    color: var(--danger);
+}
+
+/* Anchored sections clear the sticky topbar (and the "Act as" strip). */
+.tasks-ui [id^="task-"],
+.tasks-ui #linked-documents,
+.tasks-ui #resubmit {
+    scroll-margin-top: var(--anchor-offset);
+}
+
+/* #forwarding (My Work's "Forward" links) stays at the top of the task
+   page even on phones, where the Next step bar itself moves to the bottom
+   of the screen. Height 0; the negative margin cancels the column gap. */
+.tasks-ui .x-next-step-anchor {
+    display: block;
+    height: 0;
+    margin-bottom: calc(-1 * var(--space-5));
+    scroll-margin-top: var(--anchor-offset);
+}
+
+/* Headings moved one level down under the page's <h2>. */
+.tasks-ui .p1-callout-header h3 {
+    margin: 0;
+    color: var(--green-950);
+    font-size: var(--fs-lg);
+    font-weight: 700;
+}
+
+.tasks-ui .p1-subsection h4,
+.tasks-ui .task-section-header h4 {
+    margin: 0 0 6px;
+    color: var(--green-950);
+    font-size: var(--fs-md);
+    font-weight: 700;
+}
+
+.tasks-ui .routing-flow-card h5 {
+    margin: 0 0 14px;
+    color: var(--green-900);
+    font-size: var(--fs-base);
+    font-weight: 700;
+    line-height: 1.5;
+}
+
+/* Two-step confirm forms that carry a field (forward, resubmit, reassign). */
+.tasks-ui .x-confirm.tasks-confirm-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    width: 100%;
+}
+
+.tasks-confirm-form > .field {
+    flex: 1 1 100%;
+    max-width: 640px;
+}
+
+.tasks-ui .review-flow-action {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+}
+
+.tasks-ui .review-flow-action .btn {
+    align-self: flex-start;
+}
+
+.tasks-upload {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+}
+
+.tasks-upload .field {
+    flex: 1 1 280px;
+    max-width: 480px;
+}
+
+.tasks-preview-frame {
+    display: block;
+    width: 100%;
+    height: min(70vh, 720px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-soft);
+}
+
+/* ---------- Create form (tasks/create) ---------- */
+.tasks-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+}
+
+.tasks-form__full {
+    margin-top: var(--space-4);
+}
+
+.tasks-form select[multiple],
+#edit-task-form select[multiple] {
+    min-height: 150px;
+    padding: var(--space-1);
+}
+
+.tasks-form-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px var(--space-3);
+    border: 1px solid color-mix(in srgb, var(--danger) 30%, var(--white));
+    border-left: 4px solid var(--danger);
+    border-radius: var(--radius-sm);
+    background: var(--danger-soft);
+    color: var(--danger);
+    font-size: var(--fs-md);
+}
+
+.tasks-form-alert p {
+    margin: 0;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1200px) {
+    .tasks-filter__fields {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .tasks-filter__search {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 900px) {
+    .tasks-filter__fields {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .tasks-facts {
+        gap: var(--space-3) var(--space-4);
+    }
+
+    .tasks-jump ul {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-bottom: 2px;
+    }
+}
+
+@media (max-width: 600px) {
+    .tasks-filter {
+        padding: var(--space-3);
+    }
+
+    .tasks-filter__fields {
+        grid-template-columns: minmax(0, 1fr);
+        flex-basis: 100%;
+    }
+
+    .tasks-filter__actions {
+        width: 100%;
+    }
+
+    .tasks-tabs ul {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+    }
+
+    .tasks-row-actions {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+    }
+
+    .tasks-facts > div {
+        flex: 1 1 calc(50% - var(--space-4));
+    }
+}
+
+@media (max-width: 420px) {
+    .tasks-facts > div {
+        flex-basis: 100%;
+    }
+
+    .tasks-chip {
+        max-width: 100%;
+    }
+}

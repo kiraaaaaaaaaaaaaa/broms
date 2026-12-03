@@ -1,0 +1,244 @@
+/*
+ * User's Guide (resources/views/help/index.blade.php). Two columns on wide
+ * screens (sticky table of contents + text), one column on tablets and
+ * phones. Tokens from base.css :root.
+ */
+
+.help-layout {
+    display: grid;
+    grid-template-columns: minmax(200px, 240px) minmax(0, 1fr);
+    gap: var(--space-6);
+    align-items: start;
+    margin-top: var(--space-4);
+}
+
+/* ---------- Table of contents ---------- */
+.help-toc {
+    position: sticky;
+    top: var(--anchor-offset);
+    max-height: calc(100vh - var(--topbar-h, 76px) - var(--acting-offset) - var(--space-7));
+    overflow: auto;
+    padding: var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md, 10px);
+    background: var(--surface);
+}
+
+.help-toc__title {
+    margin: 0 0 var(--space-2);
+    color: var(--muted);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.help-toc ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.help-toc a {
+    display: block;
+    padding: 6px var(--space-2);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-size: var(--fs-md);
+    text-decoration: none;
+}
+
+.help-toc a:hover,
+.help-toc a:focus-visible {
+    background: var(--green-100);
+    color: var(--green-900);
+}
+
+/* ---------- Text ---------- */
+.help-content {
+    display: grid;
+    gap: var(--space-4);
+    min-width: 0;
+}
+
+.help-section {
+    padding: var(--space-5) var(--space-6);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md, 10px);
+    background: var(--surface);
+    font-size: var(--fs-md);
+    line-height: 1.65;
+    scroll-margin-top: var(--anchor-offset);
+}
+
+.help-section h2 {
+    margin: 0 0 var(--space-3);
+    color: var(--green-900);
+    font-size: var(--fs-xl);
+    line-height: 1.3;
+}
+
+.help-section h3 {
+    margin: var(--space-5) 0 var(--space-2);
+    color: var(--green-900);
+    font-size: var(--fs-lg);
+    scroll-margin-top: var(--anchor-offset);
+}
+
+.help-section p {
+    margin: 0 0 var(--space-3);
+}
+
+.help-section ul,
+.help-section ol {
+    margin: 0 0 var(--space-3);
+    padding-left: 1.4em;
+}
+
+.help-section li + li {
+    margin-top: var(--space-1);
+}
+
+.help-section > :last-child {
+    margin-bottom: 0;
+}
+
+.help-section kbd {
+    padding: 0 5px;
+    border: 1px solid var(--border-strong);
+    border-radius: 4px;
+    background: var(--surface-soft);
+    font-family: var(--font-mono);
+    font-size: .9em;
+}
+
+.help-section i.fa-solid {
+    color: var(--green-700);
+}
+
+/* Highlight the section opened from a link (#install-ios …). */
+.help-section:target,
+.help-section h3:target {
+    outline: 3px solid var(--gold);
+    outline-offset: 4px;
+}
+
+.help-callout {
+    display: flex;
+    gap: var(--space-3);
+    align-items: flex-start;
+    margin: 0 0 var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-sm);
+    background: var(--info-soft);
+    color: var(--info);
+}
+
+.help-callout i.fa-solid {
+    margin-top: 4px;
+    color: inherit;
+}
+
+.help-callout p {
+    margin: 0;
+}
+
+.help-note {
+    color: var(--muted);
+    font-size: var(--fs-base);
+}
+
+.help-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding-left: 0 !important;
+    list-style: none;
+}
+
+.help-links li + li {
+    margin-top: 0;
+}
+
+.help-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 var(--space-3);
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    color: var(--green-800);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.help-links a:hover {
+    background: var(--green-100);
+}
+
+.help-faq {
+    border-top: 1px solid var(--border);
+}
+
+.help-faq:last-child {
+    border-bottom: 1px solid var(--border);
+}
+
+.help-faq summary {
+    min-height: 44px;
+    padding: var(--space-3) 0;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.help-faq p {
+    margin: 0 0 var(--space-3);
+}
+
+[data-pwa-install][hidden] {
+    display: none !important;
+}
+
+/* ---------- Tablets and phones ---------- */
+@media (max-width: 900px) {
+    .help-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .help-toc {
+        position: static;
+        max-height: none;
+    }
+
+    .help-toc ol {
+        columns: 2;
+        column-gap: var(--space-4);
+    }
+}
+
+@media (max-width: 600px) {
+    .help-toc ol {
+        columns: 1;
+    }
+
+    .help-section {
+        padding: var(--space-4);
+    }
+}
+
+@media print {
+    .help-toc,
+    [data-pwa-install] {
+        display: none !important;
+    }
+
+    .help-layout {
+        display: block;
+    }
+
+    .help-section {
+        break-inside: avoid;
+        border: 0;
+        padding: 0 0 var(--space-4);
+    }
+}

@@ -1,0 +1,75 @@
+/*
+ * BROMS - My Work tab strip (my-work/partials/tabs.blade.php):
+ * My list / Assigned to me / Waiting for my review.
+ * A segmented control, so it reads differently from the view tabs and
+ * status chips that some of these pages have below it.
+ */
+.mw-hub-tabs {
+    margin: 0 0 var(--space-4);
+}
+
+.mw-hub-tabs ul {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    max-width: 100%;
+    margin: 0;
+    padding: var(--space-1);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-soft);
+    list-style: none;
+}
+
+.mw-hub-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 40px;
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.mw-hub-tab:hover {
+    background: var(--green-100);
+    color: var(--green-900);
+}
+
+.mw-hub-tab:focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 2px;
+}
+
+.mw-hub-tab.is-current {
+    background: var(--surface);
+    color: var(--green-900);
+    box-shadow: var(--shadow-sm), inset 0 -3px 0 var(--green-800);
+}
+
+.mw-hub-tab .count-badge {
+    margin-left: var(--space-1);
+}
+
+@media (max-width: 600px) {
+    .mw-hub-tabs ul {
+        display: flex;
+    }
+
+    .mw-hub-tabs li {
+        flex: 1 1 auto;
+    }
+
+    .mw-hub-tab {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+@media (forced-colors: active) {
+    .mw-hub-tab.is-current {
+        outline: 2px solid CanvasText;
+    }
+}

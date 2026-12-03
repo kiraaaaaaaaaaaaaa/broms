@@ -1,0 +1,181 @@
+/*
+ * "Act as" another user (App\Services\Impersonation):
+ *   - .acting-banner: the fixed strip at the top of every page while acting
+ *     (partials/acting-banner, in layouts/app and errors/layout);
+ *   - .acting-by: "Admin (acting as person)" in history lists
+ *     (partials/acting-by);
+ *   - the Act as dialog (partials/act-as-dialog).
+ * Linked by layouts/app on every page (history lists can show acting
+ * entries to anyone) and by errors/layout while acting. Colours come from the base.css tokens only, so the dark
+ * theme covers them: the strip uses one status tone's strong / soft pair
+ * (about 8:1).
+ */
+
+:root {
+    /* Height of the strip; the page, sidebar and topbar move down by it. */
+    --acting-banner-h: 48px;
+}
+
+/* ---------- The strip ---------- */
+.acting-banner {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 1100; /* above the sidebar (1000) and topbar (500) */
+    height: var(--acting-banner-h);
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: 0 var(--space-7) 0 var(--space-6);
+    background: var(--info);
+    color: var(--info-soft);
+    border-left: 6px solid var(--gold);
+    box-shadow: var(--shadow-md);
+    font-size: var(--fs-md);
+    line-height: 1.3;
+}
+
+.acting-banner__icon {
+    flex: none;
+    font-size: var(--fs-lg);
+}
+
+.acting-banner__text {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.acting-banner__line {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.acting-banner__line:first-child {
+    flex: none;
+    max-width: 60%;
+}
+
+.acting-banner b {
+    font-weight: 700;
+}
+
+.acting-banner__meta {
+    min-width: 0;
+}
+
+.acting-banner__form {
+    flex: none;
+    margin: 0;
+}
+
+.acting-banner__button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--control-h);
+    padding: 0 var(--space-4);
+    border: 2px solid var(--info-soft);
+    border-radius: var(--radius-sm);
+    background: var(--info-soft);
+    color: var(--info);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.acting-banner__button:hover {
+    background: var(--info);
+    color: var(--info-soft);
+}
+
+.acting-banner__button:focus-visible {
+    outline: 3px solid var(--gold);
+    outline-offset: 2px;
+}
+
+/* Make room for the strip: the page, the fixed sidebar and the sticky topbar. */
+body.is-acting {
+    --acting-offset: var(--acting-banner-h);
+
+    padding-top: var(--acting-banner-h);
+}
+
+body.is-acting .sidebar {
+    top: var(--acting-banner-h);
+}
+
+body.is-acting .topbar {
+    top: var(--acting-banner-h);
+}
+
+/* Phones: two short lines, the button stays visible. */
+@media (max-width: 600px) {
+    :root {
+        --acting-banner-h: 64px;
+    }
+
+    .acting-banner {
+        padding: 0 var(--space-3) 0 var(--space-3);
+        gap: var(--space-2);
+        font-size: var(--fs-base);
+        border-left-width: 4px;
+    }
+
+    .acting-banner__icon {
+        display: none;
+    }
+
+    .acting-banner__text {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 2px;
+    }
+
+    .acting-banner__line:first-child {
+        max-width: none;
+    }
+
+    .acting-banner__sep {
+        display: none;
+    }
+
+    .acting-banner__button {
+        padding: 0 var(--space-3);
+        font-size: var(--fs-sm);
+    }
+}
+
+/* The phone notification panel is pinned under the topbar (shell.css). */
+@media (max-width: 520px) {
+    body.is-acting .notification-dropdown {
+        top: calc(var(--topbar-h) + var(--acting-banner-h));
+    }
+}
+
+@media print {
+    .acting-banner {
+        display: none !important;
+    }
+
+    body.is-acting {
+        padding-top: 0;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .acting-banner__button {
+        transition: background-color .15s ease, color .15s ease;
+    }
+}
+
+/* ---------- History: "Admin (acting as person)" ---------- */
+.acting-by__note {
+    color: var(--muted);
+    font-weight: 400;
+}

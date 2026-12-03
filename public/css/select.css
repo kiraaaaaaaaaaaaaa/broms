@@ -1,0 +1,257 @@
+/*
+ * Searchable dropdowns (public/js/select.js on top of the self-hosted
+ * Tom Select, public/vendor/tom-select). Loaded on every page after
+ * tom-select.default.min.css; matches the app's form controls (components.css
+ * .field input/select) using the :root tokens.
+ */
+
+.ts-wrapper.bro-select {
+    width: 100%;
+    min-width: 0;
+    font-size: var(--fs-md);
+}
+
+.ts-wrapper.bro-select .ts-control {
+    min-height: var(--control-h);
+    padding: 5px 30px 5px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    box-shadow: none;
+    color: var(--text);
+    font-size: var(--fs-md);
+    line-height: 1.4;
+    cursor: pointer;
+}
+
+/* Single: the chosen value and the typing box share one line. */
+.ts-wrapper.bro-select.single .ts-control {
+    flex-wrap: nowrap;
+}
+
+.ts-wrapper.bro-select.single .ts-control > .item {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.ts-wrapper.bro-select.multi .ts-control {
+    padding: 4px 10px 4px 4px;
+    gap: 4px;
+}
+
+.ts-wrapper.bro-select.focus .ts-control {
+    border-color: var(--green-700);
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 1px;
+    box-shadow: none;
+}
+
+.ts-wrapper.bro-select.is-invalid .ts-control,
+.ts-wrapper.bro-select.invalid .ts-control {
+    border-color: var(--danger);
+}
+
+.ts-wrapper.bro-select.disabled .ts-control {
+    background: var(--surface-soft);
+    color: var(--muted);
+    cursor: not-allowed;
+    opacity: 1;
+}
+
+/* The typing box inside the control: no border or ring of its own (the
+   app-wide input rules would otherwise draw a box inside the box). */
+.ts-wrapper.bro-select .ts-control > input,
+.ts-wrapper.bro-select .ts-control > input:focus,
+.ts-wrapper.bro-select .ts-control > input:focus-visible {
+    flex: 1 1 0;
+    width: auto;
+    min-height: 0;
+    min-width: 2rem;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent;
+    box-shadow: none;
+    outline: none !important;
+    color: var(--text);
+    font: inherit;
+    font-size: var(--fs-md);
+}
+
+.ts-wrapper.bro-select .ts-control > input::placeholder {
+    color: var(--muted);
+}
+
+/* Chevron (single and multi). */
+.ts-wrapper.bro-select .ts-control::after {
+    content: "";
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    width: 7px;
+    height: 7px;
+    margin-top: -6px;
+    border-right: 2px solid var(--muted);
+    border-bottom: 2px solid var(--muted);
+    transform: rotate(45deg);
+    pointer-events: none;
+}
+
+.ts-wrapper.bro-select.dropdown-active .ts-control::after {
+    margin-top: -2px;
+    transform: rotate(-135deg);
+}
+
+/* Remove the vendor's own single-select caret so only one shows. */
+.ts-wrapper.bro-select.single .ts-control:not(.rtl)::after {
+    border-color: var(--muted);
+    border-style: solid;
+    border-width: 0 2px 2px 0;
+}
+
+/* Chips (multi-select). */
+.ts-wrapper.bro-select.multi .ts-control > .item {
+    display: inline-flex;
+    align-items: center;
+    margin: 0;
+    padding: 2px 4px 2px 8px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    background: var(--green-100);
+    color: var(--green-900);
+    font-size: var(--fs-base);
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.ts-wrapper.bro-select.multi .ts-control > .item.active {
+    border-color: var(--green-700);
+    background: var(--green-800);
+    color: var(--on-accent);
+}
+
+.ts-wrapper.bro-select.plugin-remove_button .item .remove {
+    display: inline-grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    margin-left: 4px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    color: inherit;
+    font-size: 15px;
+    line-height: 1;
+}
+
+.ts-wrapper.bro-select.plugin-remove_button .item .remove:hover {
+    background: var(--tint);
+}
+
+/* Dropdown (in the wrapper, in the <dialog> when inside x-modal, or on
+   <body> when the field sits in a scrolling / clipping box). */
+.ts-dropdown {
+    z-index: 1100;
+    margin-top: 2px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    box-shadow: var(--shadow-md);
+    color: var(--text);
+    font-size: var(--fs-md);
+    overflow: hidden;
+}
+
+.ts-dropdown .ts-dropdown-content {
+    max-height: 280px;
+    padding: 4px;
+}
+
+.ts-dropdown .option,
+.ts-dropdown .no-results,
+.ts-dropdown .ts-loading {
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    line-height: 1.35;
+}
+
+.ts-dropdown .no-results,
+.ts-dropdown .ts-loading {
+    color: var(--muted);
+}
+
+.ts-dropdown .option .ts-option__text {
+    display: block;
+}
+
+.ts-dropdown .option .ts-option__sub {
+    display: block;
+    margin-top: 1px;
+    color: var(--muted);
+    font-size: var(--fs-sm);
+}
+
+.ts-dropdown .active {
+    background: var(--green-100);
+    color: var(--green-950);
+}
+
+.ts-dropdown .option.selected {
+    font-weight: 600;
+}
+
+.ts-dropdown .option[aria-disabled="true"],
+.ts-dropdown .option.disabled {
+    color: var(--muted);
+    cursor: not-allowed;
+}
+
+.ts-dropdown .spinner {
+    display: none;
+}
+
+/* Filter bars and table footers: same height as the other controls. */
+.filter-bar .ts-wrapper.bro-select .ts-control {
+    min-height: var(--control-h);
+}
+
+@media (max-width: 600px) {
+    /* Bigger targets on phones. */
+    .ts-dropdown .option {
+        padding: 11px 12px;
+    }
+}
+
+/* Vendor defaults that are hard-coded light (they would stay white in
+   dark mode): the open control, disabled chips, option group headers, dropdown search box. */
+.ts-wrapper.bro-select.input-active .ts-control,
+.ts-wrapper.bro-select.single.input-active .ts-control {
+    background: var(--surface);
+}
+
+.ts-wrapper.bro-select.multi.disabled .ts-control > div,
+.ts-wrapper.bro-select.multi.disabled .ts-control > div.active {
+    border-color: var(--border);
+    background: var(--surface-muted);
+    color: var(--muted);
+}
+
+.ts-dropdown .optgroup {
+    border-top-color: var(--border-soft);
+}
+
+.ts-dropdown .optgroup-header {
+    background: var(--surface);
+    color: var(--muted);
+}
+
+.ts-wrapper .dropdown-header {
+    border-bottom-color: var(--border);
+    background: var(--surface-soft);
+}
+
+.ts-dropdown .dropdown-input {
+    border-color: var(--border);
+    background: var(--surface);
+    color: var(--text);
+}

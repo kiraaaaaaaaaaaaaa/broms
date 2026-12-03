@@ -1,0 +1,332 @@
+/* =========================================================================
+   Office calendar entries (plan Step 18): colour palette, Calendar filters
+   and legend, entry details dialog, Add / Edit form, list page tags and the
+   dashboard "Office calendar" list.
+
+   Loaded by calendar/index, calendar-events/index and the dashboard
+   upcoming panel. Colours come only from the design tokens in base.css
+   (:root), so a dark theme that redefines them restyles this file too.
+
+   Palette: an entry stores a key (CalendarEvent::COLORS), never a colour.
+   .calendar-event--{key} sets three local properties used everywhere:
+     --cal-bg    soft fill       --cal-fg  text on the fill (AA contrast)
+     --cal-line  accent edge / dot
+   ========================================================================= */
+
+.calendar-event--green {
+    --cal-bg: var(--st-success-bg);
+    --cal-fg: var(--st-success-fg);
+    --cal-line: var(--st-success-dot);
+}
+
+.calendar-event--blue {
+    --cal-bg: var(--st-progress-bg);
+    --cal-fg: var(--st-progress-fg);
+    --cal-line: var(--st-progress-dot);
+}
+
+/* Purple: an even mix of the blue and red tokens (no extra colour). */
+.calendar-event--purple {
+    --cal-bg: color-mix(in srgb, var(--st-progress-bg) 50%, var(--st-danger-bg));
+    --cal-fg: color-mix(in srgb, var(--st-progress-fg) 50%, var(--st-danger-fg));
+    --cal-line: color-mix(in srgb, var(--st-progress-dot) 50%, var(--st-danger-dot));
+}
+
+.calendar-event--orange {
+    --cal-bg: var(--st-hold-bg);
+    --cal-fg: var(--st-hold-fg);
+    --cal-line: var(--st-hold-dot);
+}
+
+.calendar-event--red {
+    --cal-bg: var(--st-danger-bg);
+    --cal-fg: var(--st-danger-fg);
+    --cal-line: var(--st-danger-dot);
+}
+
+.calendar-event--gray {
+    --cal-bg: var(--st-neutral-bg);
+    --cal-fg: var(--st-neutral-fg);
+    --cal-line: var(--st-neutral-dot);
+}
+
+/* Small colour square (legend, details, list, dashboard). */
+.calendar-swatch {
+    display: inline-block;
+    flex: none;
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--cal-line, var(--border-strong));
+    border-radius: 3px;
+    background: var(--cal-bg, var(--surface-muted));
+    vertical-align: middle;
+}
+
+/* ---------- Events on the calendar ---------- */
+/* Soft fill with a coloured left edge, so office entries read differently
+   from the solid activity (green) and task (gold) bars. */
+#bro360-calendar .fc-event.calendar-event {
+    --fc-event-bg-color: var(--cal-bg);
+    --fc-event-border-color: var(--cal-line);
+    --fc-event-text-color: var(--cal-fg);
+    background-color: var(--cal-bg);
+    border-left: 4px solid var(--cal-line);
+    color: var(--cal-fg);
+}
+
+#bro360-calendar .fc-event.calendar-event .fc-event-main,
+#bro360-calendar .fc-event.calendar-event .fc-event-time,
+#bro360-calendar .fc-event.calendar-event .fc-event-title {
+    color: var(--cal-fg);
+}
+
+#bro360-calendar .fc-event.calendar-event:focus-visible,
+#bro360-calendar .fc-list-event.calendar-event:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+}
+
+#bro360-calendar .fc-list-event.calendar-event {
+    cursor: pointer;
+}
+
+/* ---------- Filters and legend ---------- */
+.calendar-filters {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.calendar-filters__legend {
+    padding: 0;
+    margin-bottom: var(--space-2);
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+}
+
+.calendar-filters__items {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-5);
+}
+
+.calendar-filters .calendar-legend-color {
+    flex: none;
+}
+
+.calendar-palette {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+}
+
+.calendar-palette__item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+}
+
+.calendar-manage-hint {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+}
+
+/* ---------- Details dialog ---------- */
+.cal-details__title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-3);
+    color: var(--text);
+    font-size: var(--fs-lg);
+    overflow-wrap: anywhere;
+}
+
+.cal-details__list {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+}
+
+.cal-details__list > div {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: var(--space-2);
+}
+
+.cal-details__list > div[hidden] {
+    display: none;
+}
+
+.cal-details__list dt {
+    color: var(--text-secondary);
+    font-weight: 600;
+}
+
+.cal-details__list dd {
+    margin: 0;
+    color: var(--text);
+    overflow-wrap: anywhere;
+}
+
+.cal-details__notes {
+    white-space: pre-line;
+}
+
+.x-modal__footer .cal-details__manage {
+    margin-right: auto;
+}
+
+.x-modal__footer .cal-details__manage[hidden] {
+    display: none;
+}
+
+/* ---------- Add / Edit form ---------- */
+.cal-form [hidden] {
+    display: none !important;
+}
+
+.cal-form__editing {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--fs-base);
+}
+
+.cal-form__row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+}
+
+.cal-form__row > .field {
+    min-width: 0;
+}
+
+.cal-form__when,
+.cal-form__visibility {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.cal-form__when > legend,
+.cal-form__visibility > legend {
+    padding: 0;
+    margin-bottom: var(--space-1);
+    color: var(--text);
+    font-size: var(--fs-md);
+    font-weight: 700;
+}
+
+.cal-form__choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+}
+
+.cal-form__choice {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 32px;
+    cursor: pointer;
+}
+
+.cal-form__switch {
+    align-self: flex-start;
+}
+
+/* ---------- List page ---------- */
+.cal-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: 2px var(--space-2);
+    border-radius: var(--radius-pill);
+    background: var(--cal-bg);
+    color: var(--cal-fg);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* ---------- Dashboard: next office entries ---------- */
+.dash-office-events {
+    margin-top: var(--space-4);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--border);
+}
+
+.dash-office-events__title {
+    margin: 0 0 var(--space-2);
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+}
+
+.dash-office-events__list {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.dash-office-events__item {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    color: var(--text);
+    text-decoration: none;
+}
+
+.dash-office-events__item .calendar-swatch {
+    margin-top: 3px;
+}
+
+a.dash-office-events__item:hover .dash-office-events__name,
+a.dash-office-events__item:focus-visible .dash-office-events__name {
+    text-decoration: underline;
+}
+
+.dash-office-events__text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.dash-office-events__name {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.dash-office-events__when {
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+}
+
+@media (max-width: 420px) {
+    .cal-form__row,
+    .cal-details__list > div {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .cal-details__list > div {
+        gap: 0;
+    }
+}

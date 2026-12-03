@@ -1,0 +1,28 @@
+/*
+ * Public Sans (latin, normal 400/600/700), self-hosted.
+ * Source: @fontsource/public-sans 5.2.7 (SIL Open Font License 1.1, see LICENSE).
+ * BROMS uses three weights only: 400 body, 600 labels/emphasis, 700 headings.
+ */
+@font-face {
+  font-family: 'Public Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(./files/public-sans-latin-400-normal.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Public Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url(./files/public-sans-latin-600-normal.woff2) format('woff2');
+}
+
+@font-face {
+  font-family: 'Public Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url(./files/public-sans-latin-700-normal.woff2) format('woff2');
+}

@@ -1,0 +1,345 @@
+/* =====================================================================
+   BROMS BASE
+   Design tokens (the one :root block), reset and global element styles.
+   Load order (resources/views/partials/core-styles.blade.php):
+     base.css -> legacy.css -> components.css
+   then, in the app layout, shell.css and the global add-ons
+   (table-tools, dialog, select, tour), then the page's own file.
+   Rules and examples: docs/DESIGN-SYSTEM.md.
+   ===================================================================== */
+
+/* 1. DESIGN TOKENS
+   The only :root block in this file. Every colour, space, radius,
+   shadow and font used by the shared classes and components comes
+   from here; module token sets further down are aliases of these.
+   See docs/DESIGN-SYSTEM.md.
+
+   Breakpoints (media queries cannot read custom properties):
+     1200px  wide desktop -> desktop
+      900px  desktop -> tablet (sidebar goes off-canvas)
+      600px  tablet -> phone
+      420px  small phone */
+:root {
+    /* Brand */
+    --green-950: #102c20;
+    --green-900: #153b2a;
+    --green-800: #1c5038;
+    --green-700: #286747;
+    --green-100: #e8f1eb;
+
+    --gold: #d8b65c;
+
+    /* Surfaces */
+    --bg: #f5f7f5;
+    --white: #ffffff;
+    --surface: var(--white);
+    --surface-soft: #f5f8f6;      /* row hover, table head, quiet panels */
+    --surface-muted: #eef2ef;     /* tags, neutral chips */
+
+    /* Text. --muted is 5.6:1 on white and 5.2:1 on --bg (AA for small text). */
+    --text: #24352b;
+    --text-secondary: #52645a;
+    --muted: #5c6b62;
+
+    /* Lines. --border separates surfaces; --border-strong (3:1 on white)
+       outlines form controls so they are visible as controls. */
+    --border: #e7ece8;
+    --border-soft: #edf1ed;
+    --border-strong: #8a978f;
+
+    --focus-ring: var(--green-700);
+
+    /* Status pills (<x-status>): one value per tone. */
+    --st-success-bg: var(--green-100);
+    --st-success-fg: var(--green-800);
+    --st-success-dot: var(--green-700);
+
+    --st-progress-bg: #e8eff6;
+    --st-progress-fg: #1f4a73;
+    --st-progress-dot: #3a6f9f;
+
+    --st-review-bg: #faf3de;
+    --st-review-fg: #6b5214;
+    --st-review-dot: var(--gold);
+
+    --st-danger-bg: #fcebe9;
+    --st-danger-fg: #9a2419;
+    --st-danger-dot: #c4382c;
+
+    --st-hold-bg: #f5ede4;
+    --st-hold-fg: #74461c;
+    --st-hold-dot: #b5743a;
+
+    --st-neutral-bg: #eff2f0;
+    --st-neutral-fg: #4c5a52;
+    --st-neutral-dot: #8a978f;
+
+    /* Semantic colours, taken from the status tones above. Text in the
+       strong colour on the -soft background passes WCAG AA at 11.5px+. */
+    --success: var(--st-success-fg);
+    --success-soft: var(--st-success-bg);
+    --warning: var(--st-review-fg);
+    --warning-soft: var(--st-review-bg);
+    --warning-line: #ead8a4;
+    --danger: var(--st-danger-fg);
+    --danger-soft: var(--st-danger-bg);
+    --danger-strong: var(--st-danger-dot);
+    --info: var(--st-progress-fg);
+    --info-soft: var(--st-progress-bg);
+    --neutral: var(--st-neutral-fg);
+    --neutral-soft: var(--st-neutral-bg);
+
+    /* Extra colour roles (added with dark mode, so no rule needs a
+       hard-coded colour). --on-accent is text and icons on a solid fill
+       (primary button, solid status chip, badge): white in light mode,
+       near-black in dark mode where the fills are light. */
+    --on-accent: #ffffff;
+    --danger-hover: #7f1d14;      /* solid danger button, hover */
+    --danger-line: #e6b8b2;       /* outlines of danger boxes */
+    --border-medium: #cbd8cf;     /* connectors, toggles, quiet dividers */
+    --track: #e4eae6;             /* empty part of progress bars */
+    --tint: rgba(16, 44, 32, .06);  /* hover wash over coloured cards */
+    --overlay: rgba(15, 30, 22, .45);        /* dialog backdrops */
+    --overlay-strong: rgba(15, 30, 22, .58); /* tour spotlight */
+
+    /* Chart segments (dashboard status bars). Completed = --green-700,
+       for review = --gold. */
+    --chart-pending: #b4c0b8;
+    --chart-progress: #5b8fbf;
+    --chart-revision: #c8553d;
+    --chart-hold: #8c978f;
+    --chart-cancelled: #828b85;   /* drawn striped, see .dash-seg--cancelled */
+
+    /* Calendar events (keep in step with CalendarController, which sends
+       the same colours with white event text: ~9:1 and ~5:1). */
+    --event-activity: #1c5038;
+    --event-task: #8a6a1f;
+    --on-event: #ffffff;
+
+    /* Spacing: 4px steps up to 16, then 20/24/32/40. */
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 20px;
+    --space-6: 24px;
+    --space-7: 32px;
+    --space-8: 40px;
+
+    /* Radius */
+    --radius-sm: 7px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --radius-pill: 999px;
+
+    /* Shadows: flat UI. sm for raised controls, md for menus and
+       popovers, lg for dialogs. */
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, .04);
+    --shadow-md: 0 6px 18px rgba(16, 44, 32, .10);
+    --shadow-lg: 0 12px 32px rgba(15, 40, 28, .18);
+
+    /* Controls */
+    --control-h: 36px;
+    --control-h-sm: 30px;
+
+    /* Type. Public Sans is self-hosted (public/vendor/public-sans) in
+       400 / 600 / 700 only: use those three weights. --fs-xs is the
+       floor; nothing in the UI goes below 11.5px. */
+    --font-sans: 'Public Sans', system-ui, 'Segoe UI', Arial, sans-serif;
+    --font-mono: ui-monospace, "Cascadia Mono", "Segoe UI Mono", Consolas, "Liberation Mono", monospace;
+
+    --fs-xs: 11.5px;
+    --fs-sm: 12px;
+    --fs-base: 13px;
+    --fs-md: 14px;
+    --fs-lg: 16px;
+    --fs-xl: 20px;
+    --fs-2xl: 24px;
+    --fs-3xl: 30px;
+
+    /* Layout */
+    --sidebar-width: 260px;
+    /* Height of the "Act as" strip above the topbar; 0 unless acting
+       (impersonation.css sets it on body.is-acting). */
+    --acting-offset: 0px;
+
+    /* ---- Aliases. Prefer the names above in new CSS. ---- */
+
+    /* Older generic names (Workflow Template, Task Type, Calendar blocks). */
+    --primary: var(--green-800);
+    --primary-dark: var(--green-900);
+    --surface-secondary: var(--surface-soft);
+    --text-primary: var(--text);
+    --text-muted: var(--muted);
+
+    /* Task detail (P1) */
+    --p1-mono: var(--font-mono);
+    --p1-muted-strong: var(--muted);
+
+    /* Dashboards (.dash-*) */
+    --dash-ink: var(--text);
+    --dash-ink-soft: var(--text-secondary);
+    --dash-muted: var(--muted);
+    --dash-line: var(--border);
+    --dash-line-soft: var(--border-soft);
+    --dash-hover: var(--surface-soft);
+    --dash-info: var(--info);
+    --dash-info-soft: var(--info-soft);
+    --dash-gold-ink: var(--warning);
+    --dash-gold-soft: var(--warning-soft);
+    --dash-gold-line: var(--warning-line);
+    --dash-danger: var(--danger);
+    --dash-danger-soft: var(--danger-soft);
+    --dash-success: var(--success);
+    --dash-success-soft: var(--success-soft);
+    --dash-neutral-soft: var(--neutral-soft);
+    --dash-mono: var(--font-mono);
+
+    color-scheme: light;
+}
+
+/* 1b. DARK MODE TOKENS
+   Chosen by the user (user menu > Dark mode, or My profile >
+   Appearance); light is the default and the computer's own setting is
+   not used. partials/theme-head sets data-theme on <html> before the CSS
+   paints. Every colour token above has a dark value here; aliases follow
+   automatically. On screen only: printing always uses the light values.
+
+   Pairs checked for WCAG AA (4.5:1 text, 3:1 controls): --text, --muted,
+   --text-secondary and the brand inks on --bg / --surface /
+   --surface-soft; each --st-*-fg on its --st-*-bg; --on-accent on the
+   solid fills (--green-800, --green-700, --danger, --danger-strong);
+   the --chart-* segment fills (3:1 as UI parts) on --surface,
+   --surface-soft and the empty bar (--border-soft). */
+@media screen {
+    :root[data-theme="dark"] {
+        color-scheme: dark;
+
+        /* Brand. The ramp flips: the "dark" greens are the inks used for
+           headings and links, so they become light greens; --green-100
+           (soft wash) becomes a deep green. */
+        --green-950: #e4f1e8;
+        --green-900: #cde6d5;
+        --green-800: #8dd0a6;
+        --green-700: #6fc191;
+        --green-100: #1b3326;
+
+        --gold: #d8b65c;
+
+        /* Surfaces */
+        --bg: #0e1511;
+        --white: #161f1a;
+        --surface-soft: #1b2620;
+        --surface-muted: #232f28;
+
+        /* Text */
+        --text: #e3ebe6;
+        --text-secondary: #b9c7be;
+        --muted: #9eafa5;
+
+        /* Lines */
+        --border: #2a3730;
+        --border-soft: #222d27;
+        --border-strong: #71857a;
+
+        /* Status pills */
+        --st-success-bg: #173325;
+        --st-success-fg: #93d8ad;
+        --st-success-dot: #5cbf85;
+
+        --st-progress-bg: #162a3c;
+        --st-progress-fg: #a6caee;
+        --st-progress-dot: #6aa3d6;
+
+        --st-review-bg: #2e2710;
+        --st-review-fg: #e8cf86;
+
+        --st-danger-bg: #3b1916;
+        --st-danger-fg: #f4a89f;
+        --st-danger-dot: #ec7b6d;
+
+        --st-hold-bg: #33231a;
+        --st-hold-fg: #e8bd94;
+        --st-hold-dot: #c98a50;
+
+        --st-neutral-bg: #222c27;
+        --st-neutral-fg: #c0ccc5;
+        --st-neutral-dot: #7f9086;
+
+        --warning-line: #5e4c1c;
+
+        /* Extra roles */
+        --on-accent: #0b1a11;
+        --danger-hover: #f8c6bf;
+        --danger-line: #6e302a;
+        --border-medium: #5f7368;
+        --track: #2b3832;
+        --tint: rgba(255, 255, 255, .07);
+        --overlay: rgba(0, 0, 0, .62);
+        --overlay-strong: rgba(0, 0, 0, .72);
+
+        --chart-pending: #6e7f75;
+        --chart-progress: #6aa3d6;
+        --chart-revision: #e07a63;
+        --chart-hold: #7f9086;
+        --chart-cancelled: #a7aea9;
+
+        /* Event colours keep their white text, so they stay as they are. */
+        --event-activity: #1c5038;
+        --event-task: #8a6a1f;
+        --on-event: #ffffff;
+
+        /* Shadows: darker, so raised surfaces still separate. */
+        --shadow-sm: 0 2px 8px rgba(0, 0, 0, .35);
+        --shadow-md: 0 6px 18px rgba(0, 0, 0, .45);
+        --shadow-lg: 0 12px 32px rgba(0, 0, 0, .55);
+    }
+
+    /* Photos and the logo keep their own colours; a slight dim stops
+       white-backed images from glaring on the dark page. */
+    :root[data-theme="dark"] img:not([src*=".svg"]) {
+        filter: brightness(.92);
+    }
+}
+
+/* Print stays light: the dark values above are screen-only, and this
+   keeps native controls (checkboxes, scrollbars) light on paper too. */
+@media print {
+    :root[data-theme="dark"] {
+        color-scheme: light;
+    }
+}
+
+/* 2. RESET AND GLOBAL */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    /* How far an anchored section (#tab-…, #resubmit, ?tab=…#…) stops
+       below the top of the window: under the sticky topbar (shell.css
+       --topbar-h; 0 on pages without one) and the "Act as" strip. Set on
+       body so it follows body.is-acting. */
+    --anchor-offset: calc(var(--topbar-h, 0px) + var(--acting-offset) + var(--space-4));
+
+    font-family: var(--font-sans);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+button, input, select, textarea {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}

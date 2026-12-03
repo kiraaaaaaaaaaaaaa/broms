@@ -1,0 +1,316 @@
+/*
+ * Table tools, loaded on every page by layouts/app (after shell.css):
+ * the pager used by every paginated list, <x-pagination>, <x-column-toggle>,
+ * client paging (public/js/table-tools.js) and <x-filter-bar>.
+ */
+
+/* ---------- Pager (resources/views/pagination/pager.blade.php) ---------- */
+.pager ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.pager [aria-current="page"] {
+    font-weight: 700;
+    background: var(--green-100);
+    border-color: var(--green-800);
+}
+
+.pager [aria-disabled="true"] {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.pager__gap {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 0 var(--space-1);
+    color: var(--text-secondary);
+}
+
+/* ---------- List footer: <x-pagination> ---------- */
+/* (moved from admin-ui.css so every module can use it) */
+.table-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-top: var(--space-3);
+    color: var(--muted);
+    font-size: var(--fs-sm);
+}
+
+.table-pagination__count {
+    margin: 0;
+}
+
+.table-pagination__size {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0 0 0 auto;
+}
+
+.table-pagination__size label {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* table-tools.js hides Apply (no-JS fallback). .btn sets display, which
+   beats the [hidden] attribute, and admin-ui.css (which fixes that for
+   .btn) is not on every page. */
+.table-pagination [data-per-page-apply][hidden] {
+    display: none !important;
+}
+
+.table-pagination__select {
+    width: auto;
+    min-width: 64px;
+    min-height: var(--control-h-sm);
+    padding-block: 0;
+}
+
+@media (max-width: 600px) {
+    .table-footer {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .table-pagination__size {
+        margin-left: 0;
+    }
+}
+
+/* ---------- List toolbar: above a table (column toggle, counts) ---------- */
+.table-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-2);
+    margin-bottom: var(--space-2);
+}
+
+/* ---------- <x-column-toggle> ---------- */
+.col-toggle {
+    position: relative;
+}
+
+.col-toggle[hidden] {
+    display: none;
+}
+
+.col-toggle__count {
+    color: var(--muted);
+    font-weight: 500;
+}
+
+.col-toggle__panel {
+    position: absolute;
+    right: 0;
+    top: calc(100% + var(--space-1));
+    z-index: 60;
+    width: min(280px, calc(100vw - 32px));
+    padding: var(--space-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    box-shadow: var(--shadow-md);
+}
+
+.col-toggle__panel[hidden] {
+    display: none;
+}
+
+.col-toggle__fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+}
+
+.col-toggle__legend {
+    margin-bottom: var(--space-2);
+    padding: 0;
+    color: var(--text);
+    font-size: var(--fs-md);
+    font-weight: 700;
+}
+
+.col-toggle__list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    max-height: 50vh;
+    overflow-y: auto;
+}
+
+.col-toggle__option {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 32px;
+    padding: 2px var(--space-1);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-size: var(--fs-md);
+    cursor: pointer;
+}
+
+.col-toggle__option:hover {
+    background: var(--surface-soft);
+}
+
+.col-toggle__option input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--green-800);
+}
+
+.col-toggle__option--required {
+    color: var(--muted);
+    cursor: default;
+}
+
+.col-toggle__option small {
+    margin-left: auto;
+    color: var(--muted);
+    font-size: var(--fs-xs);
+}
+
+.col-toggle__footer {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--border-soft);
+}
+
+@media (max-width: 600px) {
+    .col-toggle__panel {
+        position: fixed;
+        left: 16px;
+        right: 16px;
+        top: auto;
+        bottom: 16px;
+        width: auto;
+    }
+}
+
+/* ---------- Client-side paging: table[data-client-page] ---------- */
+tr[data-client-hidden] {
+    display: none;
+}
+
+.client-pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-3);
+    margin-top: var(--space-2);
+    color: var(--muted);
+    font-size: var(--fs-sm);
+}
+
+.client-pager__count {
+    margin: 0;
+}
+
+.client-pager__nav {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.client-pager__nav[hidden] {
+    display: none;
+}
+
+@media print {
+    /* Print every row and column, without the on-screen tools. */
+    tr[data-client-hidden] {
+        display: table-row;
+    }
+
+    .client-pager,
+    .col-toggle,
+    .table-pagination__size {
+        display: none !important;
+    }
+}
+
+/* ---------- <x-filter-bar> ---------- */
+/* Same look as the admin filter bar (admin-ui.css .filter-bar), loaded on
+   every page so any module can use the component. */
+.x-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+}
+
+.x-filter-bar .field {
+    flex: 0 1 200px;
+    min-width: 0;
+}
+
+.x-filter-bar .filter-bar__search {
+    flex: 1 1 260px;
+}
+
+.x-filter-bar .filter-bar__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+@media (max-width: 600px) {
+    .x-filter-bar .field,
+    .x-filter-bar .filter-bar__search,
+    .x-filter-bar .filter-bar__actions {
+        flex: 1 1 100%;
+    }
+
+    .x-filter-bar .filter-bar__actions .btn {
+        flex: 1 1 0;
+    }
+}
+
+/* ---------- Topbar module label + fallback page header ---------- */
+/* The page's <h1> is its <x-page-header>; the topbar only names the module. */
+.topbar-module {
+    margin: 0;
+    overflow: hidden;
+    color: var(--green-900);
+    font-size: var(--fs-lg);
+    font-weight: 700;
+    line-height: 1.25;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.x-page-header--fallback {
+    margin-bottom: var(--space-5);
+}
+
+@media (max-width: 900px) {
+    .topbar-module {
+        font-size: var(--fs-md);
+    }
+}

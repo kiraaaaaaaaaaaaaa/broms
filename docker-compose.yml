@@ -1,0 +1,55 @@
+# BROMS - runs the Laravel app in Docker against the MySQL installed on the host machine.
+# The DB credentials for the container come from BRO360_DB_USERNAME / BRO360_DB_PASSWORD in .env
+# (a dedicated MySQL user, because root on the host only accepts localhost connections).
+
+x-app: &app
+  image: bro360-app:local
+  env_file: .env
+  environment: &app-env
+    APP_URL: http://127.0.0.1:8003
+    DB_CONNECTION: mysql
+    DB_HOST: host.docker.internal
+    DB_PORT: ${DB_PORT:-3306}
+    DB_DATABASE: ${DB_DATABASE:-bro360_db}
+    DB_USERNAME: ${BRO360_DB_USERNAME:-bro360}
+    DB_PASSWORD: ${BRO360_DB_PASSWORD:?Set BRO360_DB_PASSWORD in .env}
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+  volumes:
+    - storage:/var/www/html/storage
+  restart: unless-stopped
+
+services:
+  app:
+    <<: *app
+    build: .
+    container_name: bro360-app
+    ports:
+      - "8003:80"
+    environment:
+      <<: *app-env
+      CONTAINER_ROLE: app
+      RUN_MIGRATIONS: ${RUN_MIGRATIONS:-false}
+      # db:seed on start; demo data follows SEED_DEMO_DATA / the System mode.
+      RUN_SEEDERS: ${RUN_SEEDERS:-false}
+
+  queue:
+    <<: *app
+    container_name: bro360-queue
+    environment:
+      <<: *app-env
+      CONTAINER_ROLE: queue
+    command: ["php", "artisan", "queue:work", "--sleep=3", "--tries=3", "--max-time=3600"]
+    depends_on: [app]
+
+  scheduler:
+    <<: *app
+    container_name: bro360-scheduler
+    environment:
+      <<: *app-env
+      CONTAINER_ROLE: scheduler
+    command: ["php", "artisan", "schedule:work"]
+    depends_on: [app]
+
+volumes:
+  storage:

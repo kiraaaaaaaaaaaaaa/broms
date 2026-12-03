@@ -1,0 +1,300 @@
+/* =====================================================================
+   DASHBOARDS UI (Phase B, dashboards track)
+   Loaded after the core CSS by the role dashboards and by
+   <x-dashboard.upcoming-activities> (@pushOnce 'dashboards-ui-css').
+   Panels, tables and buttons come from the DESIGN SYSTEM section of
+   components.css (<x-panel>, .table, .btn); this file only adds what the
+   dashboards need on top. Tokens: :root in base.css.
+   Breakpoints: 1200 / 900 / 600 / 420.
+   ===================================================================== */
+
+/* ---------- Headline counts: one linked line, not a row of tiles ---------- */
+
+.dash-page .dash-figures {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2) var(--space-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border: 0;
+    border-radius: 0;
+    overflow: visible;
+}
+
+.dash-page .dash-figures > li {
+    border: 0;
+}
+
+.dash-page .dash-figure {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    height: auto;
+    padding: 2px 0;
+    border-radius: var(--radius-sm);
+}
+
+.dash-page .dash-figure:hover {
+    background: none;
+}
+
+.dash-page .dash-figure-value {
+    font-size: var(--fs-xl);
+}
+
+.dash-page a.dash-figure .dash-figure-label {
+    color: var(--green-800);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--green-800) 35%, transparent);
+    text-underline-offset: 3px;
+}
+
+.dash-page a.dash-figure:hover .dash-figure-label {
+    text-decoration-color: currentColor;
+}
+
+/* ---------- Panels (<x-panel class="dash-panel">) ---------- */
+
+.dash-panel .panel__title {
+    font-size: var(--fs-md);
+}
+
+.dash-panel .panel__footer {
+    margin-top: var(--space-3);
+}
+
+.dash-panel .panel__footer .dash-more-link {
+    margin-top: 0;
+}
+
+.dash-panel .panel__actions .btn--sm {
+    font-size: var(--fs-sm);
+}
+
+/* Visually-hidden labels inside a wide table are position:absolute; without
+   a positioned wrapper they escape the wrapper's horizontal scroll and
+   widen the whole page on a phone. */
+.dash-page .table-wrap {
+    position: relative;
+}
+
+/* ---------- Counts in tables ---------- */
+
+.dash-count--zero {
+    color: var(--muted);
+}
+
+/* Warning / danger cells keep their colour when the count is a link. */
+.table .dash-num--warn a,
+.table .dash-num--danger a {
+    color: inherit;
+}
+
+.table a.dash-sub-link {
+    color: var(--text-secondary);
+    font-weight: 400;
+}
+
+/* ---------- Sector comparison: short numeric headers wrap ---------- */
+
+.dash-compare thead th.dash-compare-wrap {
+    max-width: 92px;
+    white-space: normal;
+    line-height: 1.3;
+    vertical-align: bottom;
+}
+
+.dash-compare tfoot th,
+.dash-compare tfoot td {
+    padding: 10px var(--space-3);
+}
+
+.dash-footnote {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-2);
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--fs-base);
+}
+
+/* ---------- Inline link lists: "3 active · 1 inactive" ---------- */
+
+.dash-inline-links {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.dash-inline-links > li + li::before {
+    content: "·";
+    margin: 0 var(--space-2);
+    color: var(--muted);
+}
+
+.dash-inline-links a {
+    color: var(--green-800);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--green-800) 35%, transparent);
+    text-underline-offset: 3px;
+}
+
+.dash-inline-links a:hover {
+    text-decoration-color: currentColor;
+}
+
+.dash-flag,
+.dash-inline-links a.dash-flag {
+    color: var(--danger);
+    font-weight: 700;
+}
+
+/* ---------- System console: label / facts rows ---------- */
+
+.dash-facts {
+    margin: 0;
+    border-top: 1px solid var(--border-soft);
+}
+
+.dash-fact {
+    display: grid;
+    grid-template-columns: minmax(150px, 200px) minmax(0, 1fr);
+    gap: var(--space-1) var(--space-4);
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--border-soft);
+}
+
+.dash-fact dt {
+    color: var(--text);
+    font-size: var(--fs-base);
+    font-weight: 600;
+}
+
+.dash-fact dd {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-3);
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--fs-base);
+}
+
+.dash-fact dd strong {
+    color: var(--text);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.dash-fact dd .dash-flag {
+    color: var(--danger);
+}
+
+.dash-fact dd .btn {
+    align-self: center;
+}
+
+.dash-fact-detail {
+    flex-basis: 100%;
+    color: var(--muted);
+    font-size: var(--fs-sm);
+    line-height: 1.45;
+}
+
+.dash-fact-link {
+    color: var(--green-800);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--green-800) 35%, transparent);
+    text-underline-offset: 3px;
+}
+
+.dash-fact-link:hover {
+    text-decoration-color: currentColor;
+}
+
+/* ---------- Upcoming activities ---------- */
+
+.dash-upcoming-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.dash-upcoming-list > li + li {
+    border-top: 1px solid var(--border-soft);
+}
+
+.dash-upcoming .upcoming-activity-item {
+    padding: var(--space-3) 0;
+    border-bottom: 0;
+    color: inherit;
+}
+
+.dash-upcoming .upcoming-activity-item:first-child {
+    padding-top: var(--space-3);
+}
+
+.dash-upcoming a.upcoming-activity-item:hover .activity-title {
+    color: var(--green-700);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.dash-upcoming-item--static:hover .activity-title {
+    color: inherit;
+}
+
+.dash-upcoming-location {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted);
+    font-size: var(--fs-sm);
+}
+
+.dash-upcoming .activity-duration {
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+}
+
+.dash-upcoming-when {
+    flex: none;
+    margin-left: auto;
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 900px) {
+    .dash-page .dash-figures {
+        gap: var(--space-2) var(--space-4);
+    }
+}
+
+@media (max-width: 600px) {
+    .dash-fact {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .dash-page .dash-figure-value {
+        font-size: var(--fs-lg);
+    }
+
+    /* Keep the "Ongoing" label on phones; let it drop below the text. */
+    .dash-upcoming .upcoming-activity-item {
+        flex-wrap: wrap;
+    }
+}
