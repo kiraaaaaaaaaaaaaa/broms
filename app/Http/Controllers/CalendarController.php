@@ -200,64 +200,45 @@ class CalendarController extends Controller
 
         $holidayEvents = collect();
 
-        if ($withHolidays) {
+        if ($request->boolean('holidays', true)) {
             try {
-                $startYear = $start
-                    ? Carbon::parse($start)->year
-                    : now()->year;
+                $startYear = Carbon::parse($start)->year;
+                $endYear = Carbon::parse($end)->year;
 
-                $endYear = $end
-                    ? Carbon::parse($end)->year
-                    : $startYear;
+                foreach (range($startYear, $endYear) as $year) {
+                    $holidays = $holidayService->getPhilippineHolidays($year);
 
-                if ($endYear >= $startYear) {
-                    foreach (range($startYear, $endYear) as $year) {
+                    $yearEvents = collect($holidays)
+                        ->filter(function ($holiday) use ($start, $end) {
+                            return $holiday['date'] >= $start
+                                && $holiday['date'] < $end;
+                        })
+                        ->map(function ($holiday) {
+                            return [
+                                'id' => 'holiday-' . md5(
+                                    $holiday['date'] . $holiday['name']
+                                ),
+                                'title' => $holiday['name'],
+                                'start' => $holiday['date'],
+                                'allDay' => true,
+                                'backgroundColor' => '#a83232',
+                                'borderColor' => '#a83232',
+                                'textColor' => '#ffffff',
+                                'extendedProps' => [
+                                    'kind' => 'holiday',
+                                    'type' => 'Philippine Holiday',
+                                ],
+                            ];
+                        });
 
-                        $holidays = $holidayService
-                            ->getPhilippineHolidays($year);
-
-                        $yearEvents = collect($holidays)
-                            ->filter(function ($holiday) use ($start, $end) {
-                                $date = $holiday['date'];
-
-                                return (!$start || $date >= $start)
-                                    && (!$end || $date < $end);
-                            })
-                            ->map(function ($holiday) {
-
-                                return [
-                                    'id' => 'holiday-' . md5(
-                                        $holiday['date'] . $holiday['name']
-                                    ),
-
-                                    'title' => $holiday['name'],
-                                    'start' => $holiday['date'],
-                                    'allDay' => true,
-
-                                    'backgroundColor' => '#a83232',
-                                    'borderColor' => '#a83232',
-                                    'textColor' => '#ffffff',
-
-                                    'extendedProps' => [
-                                        'kind' => 'holiday',
-                                        'type' => 'Philippine Holiday',
-                                        'nationalHoliday' => $holiday['nationalHoliday'],
-                                        'holidayTypes' => $holiday['holidayTypes'],
-                                        'subdivisionCodes' => $holiday['subdivisionCodes'],
-                                    ],
-                                ];
-                            });
-
-                        $holidayEvents = $holidayEvents->concat($yearEvents);
-                    }
+                    $holidayEvents = $holidayEvents->concat($yearEvents);
                 }
             } catch (\Throwable $e) {
-                Log::warning('Nager.Date API retrieval failed.', [
+                Log::warning('Google Holiday Calendar retrieval failed.', [
                     'message' => $e->getMessage(),
                 ]);
             }
         }
-
 
 
 

@@ -44,6 +44,7 @@ use App\Http\Controllers\TaskTypeController;
 use App\Http\Controllers\UserManagementController;
 use App\Http\Controllers\WorkflowTemplateController;
 use Illuminate\Http\Request;
+use App\Services\HolidayService;
 use Illuminate\Support\Facades\Route;
 
 // Root URL: redirect to /login (signed-in users are then sent on to the
@@ -80,6 +81,12 @@ Route::middleware('guest')->group(function () {
 
     Route::post('/login', [AuthenticatedSessionController::class, 'store'])
         ->name('login.store');
+});
+
+Route::get('/test-holidays', function (HolidayService $holidayService) {
+    return response()->json(
+        $holidayService->getPhilippineHolidays(2026)
+    );
 });
 
 // Everything below needs a signed-in user.
