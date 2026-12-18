@@ -73,10 +73,15 @@
                 <span class="calendar-toggle-label">Show office events</span>
             </label>
 
-            <label class="calendar-filter">
-                <input type="checkbox" id="filter-holidays" checked>
-                <span>Philippine Holidays</span>
+             <label class="calendar-task-toggle">
+                <input type="checkbox" id="filter-holidays" role="switch" checked data-calendar-filter="holidays"
+                       aria-describedby="calendar-holiday-legend">
+                <span class="calendar-toggle-slider" aria-hidden="true"></span>
+                <span class="calendar-legend-color calendar-swatch calendar-event--red" aria-hidden="true"></span>
+                <span class="calendar-toggle-label">Show holidays</span>
             </label>
+
+            
             </div>
         </fieldset>
 
