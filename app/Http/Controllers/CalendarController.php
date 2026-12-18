@@ -13,6 +13,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
+use App\Services\HolidayService;
+use Illuminate\Support\Facades\Log;
 
 /**
  * Calendar of PAP activities and task schedules, limited to what the
@@ -36,9 +38,7 @@ use Illuminate\Support\Facades\Gate;
 class CalendarController extends Controller
 {
     /** PapScope supplies the hierarchy scope for tasks and the scope label. */
-    public function __construct(private PapScope $scope)
-    {
-    }
+    public function __construct(private PapScope $scope) {}
 
     /** FullCalendar views the page offers, and the ?view= values it accepts. */
     public const VIEWS = ['dayGridMonth', 'timeGridWeek', 'listMonth'];
@@ -93,7 +93,7 @@ class CalendarController extends Controller
      * and canOpenTask(); office entries to CalendarEvent::visibleTo.
      * Returns a JSON array of FullCalendar event objects.
      */
-    public function events(Request $request, WorkflowProgressService $workflow)
+    public function events(Request $request, WorkflowProgressService $workflow, HolidayService $holidayService)
     {
         $request->validate([
             'start' => 'nullable|date',
@@ -101,6 +101,7 @@ class CalendarController extends Controller
             'tasks' => 'nullable|boolean',
             'activities' => 'nullable|boolean',
             'office' => 'nullable|boolean',
+            'holidays' => 'nullable|boolean',
         ]);
 
         /** @var User $user */
@@ -111,13 +112,14 @@ class CalendarController extends Controller
         $withTasks = $request->boolean('tasks', true);
         $withActivities = $request->boolean('activities', true);
         $withOffice = $request->boolean('office', true);
+        $withHolidays = $request->boolean('holidays', true);
 
         $activityEvents = collect();
 
         if ($withActivities && Gate::allows('activities.view')) {
             $activityEvents = PapActivity::query()
                 ->overlapping($start, $end)
-                ->where(fn ($q) => $q->whereNotNull('start_date')->orWhereNotNull('end_date'))
+                ->where(fn($q) => $q->whereNotNull('start_date')->orWhereNotNull('end_date'))
                 ->with('pap:id,pap_code')
                 ->get()
                 ->map(function (PapActivity $activity) {
@@ -150,13 +152,13 @@ class CalendarController extends Controller
             // Range overlap on start_date .. due_date, treating a missing end
             // as open so tasks with only one date still show.
             $taskEvents = Task::query()
-                ->when($start, fn ($q) => $q->where(fn ($w) => $w->whereNull('tasks.due_date')->orWhereDate('tasks.due_date', '>=', $start)))
-                ->when($end, fn ($q) => $q->where(fn ($w) => $w->whereNull('tasks.start_date')->orWhereDate('tasks.start_date', '<=', $end)))
-                ->where(fn ($q) => $q->whereNotNull('tasks.start_date')->orWhereNotNull('tasks.due_date'))
+                ->when($start, fn($q) => $q->where(fn($w) => $w->whereNull('tasks.due_date')->orWhereDate('tasks.due_date', '>=', $start)))
+                ->when($end, fn($q) => $q->where(fn($w) => $w->whereNull('tasks.start_date')->orWhereDate('tasks.start_date', '<=', $end)))
+                ->where(fn($q) => $q->whereNotNull('tasks.start_date')->orWhereNotNull('tasks.due_date'))
                 ->with(['pap:id,pap_code,division_id', 'assignments', 'reviews'])
                 ->get()
                 // Final per-task check so no event links to a task page that would 403.
-                
+
                 ->map(function (Task $task) {
                     $eventStart = $task->start_date ?? $task->due_date;
                     $eventEnd = $task->due_date ?? $eventStart;
@@ -187,15 +189,79 @@ class CalendarController extends Controller
             $canManage = Gate::allows('calendar.manage');
 
             $officeEvents = CalendarEvent::query()
-                
+
                 ->overlapping($start, $end)
                 ->with(['office:id,name', 'division:id,name'])
                 ->orderBy('starts_at')
                 ->get()
-                ->map(fn (CalendarEvent $event) => $event->toCalendarEvent($canManage));
+                ->map(fn(CalendarEvent $event) => $event->toCalendarEvent($canManage));
         }
 
-        return response()->json($activityEvents->concat($taskEvents)->concat($officeEvents)->values());
+
+        $holidayEvents = collect();
+
+        if ($withHolidays) {
+            try {
+                $startYear = $start
+                    ? Carbon::parse($start)->year
+                    : now()->year;
+
+                $endYear = $end
+                    ? Carbon::parse($end)->year
+                    : $startYear;
+
+                if ($endYear >= $startYear) {
+                    foreach (range($startYear, $endYear) as $year) {
+
+                        $holidays = $holidayService
+                            ->getPhilippineHolidays($year);
+
+                        $yearEvents = collect($holidays)
+                            ->filter(function ($holiday) use ($start, $end) {
+                                $date = $holiday['date'];
+
+                                return (!$start || $date >= $start)
+                                    && (!$end || $date < $end);
+                            })
+                            ->map(function ($holiday) {
+
+                                return [
+                                    'id' => 'holiday-' . md5(
+                                        $holiday['date'] . $holiday['name']
+                                    ),
+
+                                    'title' => $holiday['name'],
+                                    'start' => $holiday['date'],
+                                    'allDay' => true,
+
+                                    'backgroundColor' => '#a83232',
+                                    'borderColor' => '#a83232',
+                                    'textColor' => '#ffffff',
+
+                                    'extendedProps' => [
+                                        'kind' => 'holiday',
+                                        'type' => 'Philippine Holiday',
+                                        'nationalHoliday' => $holiday['nationalHoliday'],
+                                        'holidayTypes' => $holiday['holidayTypes'],
+                                        'subdivisionCodes' => $holiday['subdivisionCodes'],
+                                    ],
+                                ];
+                            });
+
+                        $holidayEvents = $holidayEvents->concat($yearEvents);
+                    }
+                }
+            } catch (\Throwable $e) {
+                Log::warning('Nager.Date API retrieval failed.', [
+                    'message' => $e->getMessage(),
+                ]);
+            }
+        }
+
+
+
+
+        return response()->json($activityEvents->concat($taskEvents)->concat($officeEvents)->concat($holidayEvents)->values());
     }
 
     /**
@@ -214,11 +280,11 @@ class CalendarController extends Controller
         $userId = (int) $user->id;
 
         return Task::query()->where(function (Builder $q) use ($user, $userId) {
-            $q->where(fn (Builder $scoped) => $this->scope->applyToTasks($scoped, $user))
+            $q->where(fn(Builder $scoped) => $this->scope->applyToTasks($scoped, $user))
                 ->orWhere('tasks.assigned_to', $userId)
                 ->orWhere('tasks.created_by', $userId)
-                ->orWhereHas('assignments', fn (Builder $a) => $a->where('user_id', $userId))
-                ->orWhereHas('reviews', fn (Builder $r) => $r->where('reviewer_id', $userId));
+                ->orWhereHas('assignments', fn(Builder $a) => $a->where('user_id', $userId))
+                ->orWhereHas('reviews', fn(Builder $r) => $r->where('reviewer_id', $userId));
         });
     }
 }

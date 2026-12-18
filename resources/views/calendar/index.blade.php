@@ -72,6 +72,11 @@
                 <span class="calendar-legend-color calendar-swatch calendar-event--blue" aria-hidden="true"></span>
                 <span class="calendar-toggle-label">Show office events</span>
             </label>
+
+            <label class="calendar-filter">
+                <input type="checkbox" id="filter-holidays" checked>
+                <span>Philippine Holidays</span>
+            </label>
             </div>
         </fieldset>
 
@@ -172,7 +177,8 @@ document.addEventListener('DOMContentLoaded', function () {
     var storageKeys = {
         tasks: 'bro360.calendar.showTasks',
         activities: 'bro360.calendar.showActivities',
-        office: 'bro360.calendar.showOffice'
+        office: 'bro360.calendar.showOffice',
+        holidays: 'bro360.calendar.showHolidays'
     };
 
     filters.forEach(function (input) {
